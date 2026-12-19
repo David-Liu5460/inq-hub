@@ -1,0 +1,21 @@
+name: luma-workdesk
+services:
+  db:
+    image: mysql:8.4
+    restart: "no"
+    environment:
+      MYSQL_DATABASE: luma
+      MYSQL_USER: luma
+      MYSQL_PASSWORD: ${DB_PASSWORD:?run scripts/db.sh}
+      MYSQL_ROOT_PASSWORD: ${ROOT_PASSWORD:?run scripts/db.sh}
+    ports:
+      - "127.0.0.1:13316:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+volumes:
+  mysql_data:

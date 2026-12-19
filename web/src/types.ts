@@ -1,0 +1,131 @@
+export type Base = { ID: string; At: number };
+export type Member = Base & {
+  Name: string;
+  Email: string;
+  Role: string;
+  Group: string;
+  Shift: string;
+  Reply: string;
+  Online: boolean;
+  Enabled: boolean;
+  AI: boolean;
+  Capacity: number;
+  Weight: number;
+  Since: number;
+  Duration: number;
+};
+export type Channel = Base & {
+  Name: string;
+  Platform: string;
+  Enabled: boolean;
+};
+export type Contact = Base & {
+  Name: string;
+  One: string;
+  External: string;
+  Channel: string;
+  Email: string;
+  Phone: string;
+  Country: string;
+  City: string;
+  Language: string;
+  Note: string;
+  Owner: string;
+  Status: string;
+  Tags: string;
+  Extra: Record<string, string>;
+};
+export type Chat = Base & {
+  Contact: string;
+  Owner: string;
+  Helper: string;
+  Tags: string;
+  Note: string;
+  Unread: number;
+  Pending: boolean;
+  Last: number;
+  Closed: number;
+};
+export type Message = Base & {
+  Chat: string;
+  Source: string;
+  Author: string;
+  Text: string;
+};
+export type Campaign = Base & {
+  Name: string;
+  Channel: string;
+  Tag: string;
+  Text: string;
+  Status: string;
+  Next: number;
+  Every: number;
+};
+export type Delivery = Base & {
+  Campaign: string;
+  Contact: string;
+  Chat: string;
+  Error: string;
+  Read: number;
+  Replied: number;
+};
+export type Flow = Base & {
+  RequiredTag: string;
+  ElseAction: string;
+  ElseValue: string;
+  Name: string;
+  Category: string;
+  Channel: string;
+  Trigger: string;
+  Keyword: string;
+  Action: string;
+  Value: string;
+  Enabled: boolean;
+};
+export type Run = Base & {
+  Flow: string;
+  Chat: string;
+  Contact: string;
+  Result: string;
+};
+export type Item = Base & {
+  Kind: string;
+  Name: string;
+  Owner: string;
+  Enabled: boolean;
+  Fields: Record<string, string>;
+};
+export type Event = Base & { Actor: string; Kind: string; Text: string };
+export type Settings = {
+  AgentScope: string;
+  DisabledOps: string;
+  Project: string;
+  Mode: string;
+  Sensitive: string;
+  Fields: string;
+  ReplySources: string;
+  Webhook: string;
+  Prefer: boolean;
+  Auto: boolean;
+  Notify: boolean;
+  Quick: boolean;
+  Invite: boolean;
+  LinkByEmail: boolean;
+  Timeout: number;
+};
+export type State = {
+  Version: number;
+  Settings: Settings;
+  Members: Member[];
+  Channels: Channel[];
+  Contacts: Contact[];
+  Chats: Chat[];
+  Messages: Message[];
+  Campaigns: Campaign[];
+  Deliveries: Delivery[];
+  Flows: Flow[];
+  Runs: Run[];
+  Items: Item[];
+  Events: Event[];
+};
+export type Snapshot = { Unread?: number; Me: string; State: State };

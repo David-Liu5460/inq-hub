@@ -1,0 +1,13 @@
+[Unit]
+Description=Start the isolated CRM workspace on boot
+After=local-fs.target network.target
+ConditionPathExists=/opt/luma-beta/private/initialized
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=150
+ExecStart=/bin/bash -ec 'if systemctl is-active --quiet luma-beta-web; then /opt/luma-beta/beta verify; else /opt/luma-beta/beta start; fi'
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+[Unit]
+Description=Check the CRM IP certificate every six hours
+
+[Timer]
+OnCalendar=*-*-* 00,06,12,18:15:00
+RandomizedDelaySec=5min
+Persistent=true
+Unit=luma-ip-renew.service
+
+[Install]
+WantedBy=timers.target

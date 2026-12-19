@@ -1,0 +1,10 @@
+[Unit]
+Description=Verify and renew the CRM IP certificate
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+UMask=0077
+TimeoutStartSec=6min
+ExecStart=/opt/luma-beta/public-ops/renew-ip

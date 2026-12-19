@@ -1,0 +1,25 @@
+[
+  {
+    "Key": "whatsapp", "Kind": "WhatsApp API", "Name": "WhatsApp 客服",
+    "Account": "<Phone Number ID>", "Version": "<Graph API version>",
+    "Token": "", "Secret": "", "Verify": "", "Link": ""
+  },
+  {
+    "Key": "facebook", "Kind": "Messenger", "Name": "Facebook Messenger",
+    "Account": "<Page ID>", "Version": "<Graph API version>",
+    "Token": "", "Secret": "", "Verify": "", "Link": ""
+  },
+  {
+    "Key": "instagram", "Kind": "Instagram", "Name": "Instagram 私信",
+    "Account": "<Instagram professional account ID>", "Version": "<API version>",
+    "Token": "", "Secret": "", "Verify": "", "Link": ""
+  },
+  {
+    "Key": "telegram", "Kind": "Telegram Bot", "Name": "Telegram 客服",
+    "Token": "", "Verify": "", "Link": ""
+  },
+  {
+    "Key": "wechat", "Kind": "微信客服", "Name": "微信客服",
+    "Account": "<open_kfid>", "Corp": "<corp_id>", "Secret": "", "AES": "", "Verify": "", "Link": ""
+  }
+]
