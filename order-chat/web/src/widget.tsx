@@ -30,7 +30,8 @@ export function Widget() {
     }
     try {
       const r = await fetch(
-        (live ? "/api/v1/widget?id=" : "/api/widget?id=") +
+        import.meta.env.BASE_URL +
+          (live ? "api/v1/widget?id=" : "api/widget?id=") +
           encodeURIComponent(
             new URLSearchParams(location.search).get("widget") || "",
           ),

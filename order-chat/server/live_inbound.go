@@ -181,7 +181,7 @@ func (h *live) widget(w http.ResponseWriter, r *http.Request) {
 		apiError(w, denied)
 		return
 	}
-	cookie := "crm_guest_" + ch
+	cookie := "order_guest_" + ch
 	k, e := r.Cookie(cookie)
 	if e != nil || len(k.Value) != 64 {
 		if r.Method == "POST" {

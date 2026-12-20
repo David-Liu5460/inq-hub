@@ -185,7 +185,8 @@ export function Catalog() {
       : val;
   };
   const title = [label, ...fields.map((f) => f.label), "创建时间"];
-  const url = (x: Item) => location.origin + "/?split=" + x.ID;
+  const url = (x: Item) =>
+    location.origin + import.meta.env.BASE_URL + "?split=" + x.ID;
   return (
     <div className="page">
       <Title name={sub}>

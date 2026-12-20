@@ -1,0 +1,151 @@
+#!/usr/bin/env bash
+# Private test installation. All data and configuration live under this release.
+set -Eeuo pipefail
+umask 077
+cd "$(dirname "$0")"
+root=$PWD
+[[ $root == /opt/order-chat && $(id -u) == 0 ]] || { echo "Run under /opt/order-chat as administrator"; exit 1; }
+base=/www/server/mysql
+sql="$base/bin/mysql"
+dbuser=210861
+cacheuser=210862
+appuser=210863
+group=210860
+addr=127.0.0.1:18290
+export LIVE_ADDR=$addr PUBLIC_ORIGIN=http://$addr WEB_DIR="$root/public"
+export MYSQL_ADDR="$root/mysql/mysql.sock" MYSQL_USER=orderdesk MYSQL_DATABASE=order_chat MYSQL_PASSWORD_FILE="$root/config/mysql"
+export REDIS_ADDR="$root/redis/redis.sock" REDIS_PASSWORD_FILE="$root/config/redis" CHANNELS_FILE="$root/config/channels.json"
+admin=admin@order.test
+
+fail(){ printf '%s\n' "$1" >&2; exit 1; }
+check_users(){
+ for i in "$dbuser" "$cacheuser" "$appuser";do
+  if getent passwd "$i" >/dev/null;then fail "UID unavailable";fi
+ done
+ if getent group "$group" >/dev/null;then fail "GID unavailable";fi
+}
+preflight(){
+ check_users
+ for x in "$base/bin/mysqld" "$sql" "$base/bin/mysqldump" /usr/bin/redis-server "$root/app"; do [[ -x $x ]]||fail "Missing $x";done
+ for x in systemd-run setpriv openssl ss curl;do command -v "$x" >/dev/null||fail "Missing $x";done
+ for name in mysql redis web;do
+  if systemctl is-active --quiet "order-chat-$name";then fail "Service already active";fi
+ done
+ [[ -z $(ss -Hlnt 'sport = :18290') ]]||fail "Loopback port in use"
+ [[ -f public/index.html ]]||fail "Missing web bundle"
+}
+as_app(){
+ setpriv --reuid="$appuser" --regid="$group" --clear-groups --no-new-privs "$root/app" "$@"
+}
+unit(){
+ local name=$1 uid=$2 memory=$3 writable=$4;shift 4
+ local opt=()
+ if [[ -n $writable ]];then opt+=(-p "ReadWritePaths=$writable");fi
+ systemd-run --quiet --collect --unit="order-chat-$name" --working-directory="$root" \
+   -p "MemoryMax=$memory" -p "CPUQuota=80%" \
+   -p NoNewPrivileges=yes -p ProtectSystem=strict -p ProtectHome=yes -p PrivateDevices=yes \
+   -p "CapabilityBoundingSet=CAP_SETUID CAP_SETGID" -p Restart=on-failure -p RestartSec=4 -p "UMask=0027" \
+   "${opt[@]}" /usr/bin/setpriv --reuid="$uid" --regid="$group" --clear-groups --no-new-privs "$@"
+}
+start_db(){
+ if ! systemctl is-active --quiet order-chat-mysql; then
+  unit mysql "$dbuser" 850M "$root/mysql" "$base/bin/mysqld" --no-defaults --basedir="$base" --datadir="$root/mysql/data" \
+    --tmpdir="$root/mysql/tmp" --skip-networking --mysqlx=OFF --socket="$MYSQL_ADDR" --pid-file="$root/mysql/mysqld.pid" \
+    --log-error="$root/mysql/error.log" --secure-file-priv=NULL --local-infile=0 --skip-log-bin --max-connections=45 \
+    --performance-schema=OFF --innodb-buffer-pool-size=128M --innodb-redo-log-capacity=64M --table-open-cache=400
+ fi
+ for _ in {1..60};do [[ -S $MYSQL_ADDR ]]&&break;sleep 1;done
+ [[ -S $MYSQL_ADDR ]]||fail "mysql did not start"
+}
+start_cache(){
+ if ! systemctl is-active --quiet order-chat-redis;then
+  unit redis "$cacheuser" 160M "$root/redis" /usr/bin/redis-server "$root/redis/config"
+ fi
+ for _ in {1..20};do [[ -S $REDIS_ADDR ]]&&break;sleep 1;done
+ [[ -S $REDIS_ADDR ]]||fail "redis did not start"
+}
+start_web(){
+ [[ -z $(ss -Hlnt 'sport = :18290') ]]||fail "Loopback port in use"
+ local https_origin="" proxy=0
+ if [[ -s config/https-origin ]];then
+  https_origin=$(cat config/https-origin)
+  [[ $https_origin =~ ^https://[a-z0-9.-]+(:[0-9]+)?$ ]] || fail "Invalid HTTPS origin"
+  proxy=1
+ fi
+ unit web "$appuser" 400M "" /usr/bin/env LIVE_ADDR="$LIVE_ADDR" PUBLIC_ORIGIN="$PUBLIC_ORIGIN" WEB_DIR="$WEB_DIR" \
+   HTTPS_ORIGIN="$https_origin" TRUST_PROXY="$proxy" \
+   MYSQL_ADDR="$MYSQL_ADDR" MYSQL_USER="$MYSQL_USER" MYSQL_DATABASE="$MYSQL_DATABASE" MYSQL_PASSWORD_FILE="$MYSQL_PASSWORD_FILE" \
+   REDIS_ADDR="$REDIS_ADDR" REDIS_PASSWORD_FILE="$REDIS_PASSWORD_FILE" CHANNELS_FILE="$CHANNELS_FILE" GOMEMLIMIT=230MiB "$root/app"
+ for _ in {1..20};do if "$root/app" probe;then echo "Ready at $PUBLIC_ORIGIN";return;fi;sleep 1;done
+ fail "Service not ready"
+}
+admin_sql(){ "$sql" --defaults-file="$root/private/db.cnf" --batch --skip-column-names "$@"; }
+verify(){
+ "$root/app" probe
+ curl --noproxy '*' -fsS "$PUBLIC_ORIGIN/" | grep -q 'id="root"'
+ [[ $(curl --noproxy '*' -s -o /dev/null -w '%{http_code}' "$PUBLIC_ORIGIN/api/v1/bootstrap") == 401 ]]
+ [[ $(ss -Hlnt 'sport = :18290' | awk '{print $4}') == "$addr" ]]
+ [[ $(admin_sql -e 'SELECT @@skip_networking') == 1 ]]
+ [[ -S "$REDIS_ADDR" ]]
+ echo 'OK loopback, HTML, auth, health, Unix sockets'
+}
+init(){
+ preflight
+ for p in private config mysql redis;do [[ ! -e "$p" ]]||fail "Directory already initialized";done
+ for i in "$dbuser" "$cacheuser" "$appuser";do if pgrep -u "$i" >/dev/null;then fail "UID in use";fi;done
+ chown "0:$group" . app
+ chmod 750 . app
+ chmod -R a+rX public
+ install -d -m 700 private private/backups
+ install -d -m 750 -o root -g "$group" config
+ install -d -m 710 -o "$dbuser" -g "$group" mysql
+ install -d -m 700 -o "$dbuser" -g "$group" mysql/tmp mysql/data
+ install -d -m 710 -o "$cacheuser" -g "$group" redis
+ for k in mysql redis;do openssl rand -hex 24 > "config/$k";done
+ mv bootstrap-secret config/admin
+ echo https://106.227.69.106 >config/https-origin
+ echo '[]' > config/channels.json
+ chown "$appuser:$group" config/*
+ chmod 400 config/*
+ dbpass=$(openssl rand -hex 30)
+ printf '[client]\nuser=root\nsocket=%s\nprotocol=socket\npassword=%s\n' "$MYSQL_ADDR" "$dbpass" >private/db.cnf
+ printf 'port 0\nunixsocket %s\nunixsocketperm 770\ndir %s/redis\nrequirepass %s\nsave ""\nappendonly no\nmaxmemory 64mb\nmaxmemory-policy noeviction\n' "$REDIS_ADDR" "$root" "$(cat config/redis)" >redis/config
+ chown "$cacheuser:$group" redis/config
+ setpriv --reuid="$dbuser" --regid="$group" --clear-groups --no-new-privs "$base/bin/mysqld" --no-defaults --initialize-insecure --basedir="$base" \
+   --datadir="$root/mysql/data" --tmpdir="$root/mysql/tmp" --skip-networking --mysqlx=OFF --skip-log-bin --secure-file-priv=NULL --log-error="$root/mysql/init.log"
+ start_db
+ for _ in {1..30};do if "$sql" --no-defaults --socket="$MYSQL_ADDR" -uroot -e 'SELECT 1' >/dev/null 2>&1;then break;fi;sleep 1;done
+ "$sql" --no-defaults --socket="$MYSQL_ADDR" -uroot <<SQL
+ALTER USER 'root'@'localhost' IDENTIFIED BY '$dbpass';
+CREATE DATABASE order_chat CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_as_cs;
+CREATE USER 'orderdesk'@'localhost' IDENTIFIED BY '$(cat config/mysql)';
+GRANT SELECT,INSERT,UPDATE,DELETE,CREATE,ALTER,INDEX,REFERENCES ON order_chat.* TO 'orderdesk'@'localhost';
+SQL
+ unset dbpass
+ start_cache
+ as_app migrate
+ ADMIN_EMAIL="$admin" ADMIN_PASSWORD_FILE="$root/config/admin" as_app init
+ mv config/admin private/initial-password
+ chown root:root private/initial-password
+ admin_sql -e "REVOKE CREATE,ALTER,INDEX,REFERENCES ON order_chat.* FROM 'orderdesk'@'localhost'"
+ touch private/initialized
+ start_web
+ verify
+}
+backup(){
+ local out="$root/private/backups/$(date -u +%Y%m%dT%H%M%SZ).sql.gz"
+ "$base/bin/mysqldump" --defaults-file="$root/private/db.cnf" --single-transaction --set-gtid-purged=OFF --hex-blob --no-tablespaces --skip-lock-tables order_chat | gzip > "$out.part"
+ gzip -t "$out.part"
+ mv "$out.part" "$out"
+ sha256sum "$out"
+}
+case "${1:-}" in
+ init) init ;;
+ preflight) preflight ;;
+ verify) verify ;;
+ start) [[ -f private/initialized ]];preflight;start_db;start_cache;start_web;verify ;;
+ restart-web) [[ -f private/initialized ]];systemctl stop order-chat-web;start_web;verify ;;
+ backup) backup ;;
+ stop) [[ -f private/initialized ]];systemctl stop order-chat-web;systemctl stop order-chat-redis;systemctl stop order-chat-mysql ;;
+ *) fail "Use init, preflight, verify, start, restart-web, backup or stop" ;;
+esac

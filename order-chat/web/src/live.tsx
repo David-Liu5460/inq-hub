@@ -48,7 +48,7 @@ export async function request(
   signal?: AbortSignal,
   nonce = crypto.randomUUID(),
 ): Promise<Result> {
-  const r = await fetch("/api/v1/" + route, {
+  const r = await fetch(import.meta.env.BASE_URL + "api/v1/" + route, {
     signal,
     ...(data
       ? {
@@ -184,7 +184,8 @@ export function watch(refresh: () => void) {
     socket = new WebSocket(
       (location.protocol === "https:" ? "wss://" : "ws://") +
         location.host +
-        "/api/v1/stream",
+        import.meta.env.BASE_URL +
+        "api/v1/stream",
     );
     socket.onopen = () => {
       delay = 1000;

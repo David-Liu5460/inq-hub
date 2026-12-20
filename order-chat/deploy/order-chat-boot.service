@@ -1,0 +1,13 @@
+[Unit]
+Description=Start the isolated Order Chat workspace on boot
+After=local-fs.target network.target
+ConditionPathExists=/opt/order-chat/private/initialized
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=150
+ExecStart=/bin/bash -ec 'if systemctl is-active --quiet order-chat-web; then /opt/order-chat/host verify; else /opt/order-chat/host start; fi'
+
+[Install]
+WantedBy=multi-user.target

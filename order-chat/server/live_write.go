@@ -402,7 +402,7 @@ func (h *live) split(w http.ResponseWriter, r *http.Request) {
 	k := targets[(n-1)%len(targets)]
 	target := h.routes[k].Link
 	if find(u.Channels, k).Platform == "聊天插件" {
-		target = h.origin + "/?widget=" + k
+		target = h.origin + publicPath + "?widget=" + k
 	}
 	if !strings.HasPrefix(target, "https://") && !strings.HasPrefix(target, h.origin+"/") {
 		apiError(w, bad)

@@ -25,6 +25,9 @@ import (
 	"time"
 )
 
+// Public prefix in a subpath build. The reverse proxy removes it before routing.
+var publicPath = "/"
+
 type object = map[string]any
 type staffSession struct {
 	ID      string
@@ -123,7 +126,7 @@ func (h *live) authenticate(r *http.Request) (staffSession, error) {
 	return ss, nil
 }
 func (h *live) setCookie(w http.ResponseWriter, name, val string, age int) {
-	http.SetCookie(w, &http.Cookie{Name: name, Value: val, Secure: h.secure, SameSite: http.SameSiteLaxMode, HttpOnly: true, Path: "/", MaxAge: age})
+	http.SetCookie(w, &http.Cookie{Name: name, Value: val, Secure: h.secure, SameSite: http.SameSiteLaxMode, HttpOnly: true, Path: publicPath, MaxAge: age})
 }
 func (h *live) login(w http.ResponseWriter, r *http.Request) {
 	var v struct{ Email, Password string }

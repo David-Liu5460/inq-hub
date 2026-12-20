@@ -1,0 +1,36 @@
+#!/bin/bash
+set -Eeuo pipefail
+umask 077
+cd /opt/order-chat
+nginx=/www/server/nginx/sbin/nginx
+conf=/www/server/panel/vhost/nginx/luma-ip.conf
+old=private/original-ip.conf
+target=https://106.227.69.106
+check() {
+ curl --noproxy '*' --resolve 106.227.69.106:443:127.0.0.1 --max-time 6 -fsS "$target$1" | grep -qF "$2"
+}
+rollback() {
+ echo 'RESTORING PREVIOUS SITE'
+ cp -p "$old" "$conf"
+ "$nginx" -t && "$nginx" -s reload
+}
+./host verify
+test ! -e "$old"
+test "$(sha256sum "$conf"|cut -d' ' -f1)" = e913a26a0ba58f33957dd25b5d3c745544355598b13f9f4eea3b2c1945490b4f
+check / 澄信
+test ! -e /etc/systemd/system/order-chat-boot.service
+install -m644 order-chat-boot.service /etc/systemd/system/
+systemctl daemon-reload
+systemctl enable --now order-chat-boot.service
+cp -p "$conf" "$old"
+sed '/^    location \^~ \/hooks\//r prefix.conf' "$old" > private/new.conf
+grep -Fq 'location ^~ /order-chat/' private/new.conf
+trap rollback ERR
+cat private/new.conf > "$conf"
+"$nginx" -t
+"$nginx" -s reload
+sleep 2
+check / 澄信
+check /order-chat/ 询单云
+trap - ERR
+echo PUBLIC_OK
