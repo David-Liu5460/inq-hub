@@ -1,0 +1,53 @@
+CREATE TABLE IF NOT EXISTS records (
+  f_id CHAR(32) PRIMARY KEY,
+  f_kind VARCHAR(32) NOT NULL,
+  f_name VARCHAR(300) NOT NULL,
+  f_owner VARCHAR(64) NOT NULL,
+  f_status VARCHAR(40) NOT NULL,
+  f_parent CHAR(32) NOT NULL DEFAULT '',
+  f_customer CHAR(32) NOT NULL DEFAULT '',
+  f_touch VARCHAR(64) NOT NULL DEFAULT '',
+  f_email VARCHAR(320) NOT NULL DEFAULT '',
+  f_phone VARCHAR(100) NOT NULL DEFAULT '',
+  f_country VARCHAR(100) NOT NULL DEFAULT '',
+  f_source VARCHAR(100) NOT NULL DEFAULT '',
+  f_amount BIGINT NOT NULL DEFAULT 0,
+  f_paid BIGINT NOT NULL DEFAULT 0,
+  f_due VARCHAR(10) NOT NULL DEFAULT '',
+  f_star BOOLEAN NOT NULL DEFAULT 0,
+  f_pool BOOLEAN NOT NULL DEFAULT 0,
+  f_fields JSON NOT NULL,
+  f_note TEXT NOT NULL,
+  f_at BIGINT NOT NULL,
+  f_changed BIGINT NOT NULL,
+  f_followed BIGINT NOT NULL DEFAULT 0,
+  f_rev BIGINT UNSIGNED NOT NULL,
+  f_archived BOOLEAN NOT NULL DEFAULT 0,
+  INDEX(f_kind,f_archived,f_pool,f_at),
+  INDEX(f_kind,f_owner,f_status,f_due),
+  INDEX(f_parent), INDEX(f_customer), INDEX(f_touch),
+  INDEX(f_email), INDEX(f_phone), INDEX(f_name),
+  FOREIGN KEY(f_owner) REFERENCES members(f_id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS sale_lines (
+  seq BIGINT AUTO_INCREMENT PRIMARY KEY,
+  f_record CHAR(32) NOT NULL,
+  f_sku CHAR(32) NOT NULL,
+  f_name VARCHAR(300) NOT NULL,
+  f_qty INT NOT NULL,
+  f_price BIGINT NOT NULL,
+  FOREIGN KEY(f_record) REFERENCES records(f_id),
+  FOREIGN KEY(f_sku) REFERENCES records(f_id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS activities (
+  f_id CHAR(32) PRIMARY KEY,
+  f_record CHAR(32) NOT NULL,
+  f_at BIGINT NOT NULL,
+  f_actor VARCHAR(64) NOT NULL,
+  f_action VARCHAR(64) NOT NULL,
+  f_note TEXT NOT NULL,
+  f_amount BIGINT NOT NULL DEFAULT 0,
+  FOREIGN KEY(f_actor) REFERENCES members(f_id),
+  FOREIGN KEY(f_record) REFERENCES records(f_id),
+  INDEX(f_record,f_at), INDEX(f_action,f_at)
+) ENGINE=InnoDB;

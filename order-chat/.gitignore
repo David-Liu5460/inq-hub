@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.local/
+release/
+web/node_modules/
+web/dist/
+server/order-chat
+*.tar.gz
+.DS_Store

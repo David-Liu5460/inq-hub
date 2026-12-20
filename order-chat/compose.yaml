@@ -1,0 +1,79 @@
+name: order-chat
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: orders
+      MYSQL_USER: order_app
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
+    volumes: [data:/var/lib/mysql]
+    healthcheck:
+      test: ['CMD-SHELL', 'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h127.0.0.1 -uorder_app orders -e "SELECT 1"']
+      interval: 5s
+      timeout: 4s
+      retries: 40
+  cache:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?}
+    command: ["sh", "-c", 'exec redis-server --requirepass "$$REDISCLI_AUTH" --save ""']
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  app:
+    image: caddy:2-alpine
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    entrypoint: ["/bin/sh","-ec","/opt/order/app setup && exec /opt/order/app"]
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_healthy}
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: orders
+      MYSQL_USER: order_app
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?}
+      MYSQL_ADDR: db:3306
+      REDIS_ADDR: cache:6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?}
+      CHANNELS: ${CHANNELS:-}
+      SMTP_ADDR: ${SMTP_ADDR:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      INBOUND_MAIL_KEY: ${INBOUND_MAIL_KEY:-}
+      TRUST_PROXY: "1"
+      WEB_DIR: /opt/order/public
+      LIVE_ADDR: 0.0.0.0:8080
+      CONTAINER: "1"
+    volumes: ["./release:/opt/order:ro"]
+    ports: ["127.0.0.1:${APP_PORT:-18290}:8080"]
+    healthcheck:
+      test: ["CMD","/opt/order/app","probe"]
+      interval: 10s
+      timeout: 4s
+      retries: 10
+  https:
+    image: caddy:2-alpine
+    profiles: [https]
+    depends_on:
+      app: {condition: service_healthy}
+    restart: unless-stopped
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?}
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "certs:/data", "config:/config"]
+    ports: ["80:80","443:443"]
+volumes:
+  data:
+  certs:
+  config:
