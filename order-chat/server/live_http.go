@@ -35,6 +35,7 @@ type staffSession struct {
 	Expires int64
 }
 type live struct {
+	wa         map[string]*waOwner
 	db         *sqlx.DB
 	cache      *redis.Client
 	origin, ns string
@@ -350,6 +351,10 @@ func (h *live) serve(w http.ResponseWriter, r *http.Request) {
 		apiError(w, e)
 		return
 	}
+	if strings.HasPrefix(name, "wa/") {
+		h.whatsapp(w, r, ss, strings.TrimPrefix(name, "wa/"))
+		return
+	}
 	if strings.HasPrefix(name, "sales/") {
 		h.sales(w, r, ss, strings.TrimPrefix(name, "sales/"))
 		return
@@ -423,7 +428,7 @@ func (h *live) withTLSProxy(ctx context.Context, localHost, origin string) http.
 	if err != nil || u.User != nil || u.Hostname() == "" || origin != "https://"+u.Host || u.Host == localHost || h.secure {
 		panic("invalid HTTPS_ORIGIN")
 	}
-	public := &live{db: h.db, cache: h.cache, ns: h.ns, origin: origin, secure: true, routes: h.routes, http: h.http, listeners: map[chan struct{}]bool{}}
+	public := &live{wa: h.wa, db: h.db, cache: h.cache, ns: h.ns, origin: origin, secure: true, routes: h.routes, http: h.http, listeners: map[chan struct{}]bool{}}
 	go public.listen(ctx)
 	tls := public.handler(u.Host)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -440,6 +445,14 @@ func (h *live) withTLSProxy(ctx context.Context, localHost, origin string) http.
 }
 func main() {
 	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
+	if len(os.Args) == 2 && os.Args[1] == "probe-wa" {
+		if e := probeWA(); e != nil {
+			slog.Error("WhatsApp probe failed", "type", fmt.Sprintf("%T", e))
+			os.Exit(1)
+		}
+		fmt.Println("WA_QR_RECEIVED")
+		return
+	}
 	if len(os.Args) > 1 && os.Args[1] == "probe" {
 		resp, e := http.Get("http://" + strings.Replace(addr(), "0.0.0.0", "127.0.0.1", 1) + "/health/ready")
 		if e != nil || resp.StatusCode != 200 {
@@ -499,6 +512,10 @@ func main() {
 	}
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
+	if e = h.startWA(ctx); e != nil {
+		panic("verify WA_DATA_DIR, WA_MEMBER_IDS and device storage")
+	}
+	defer h.stopWA()
 	go h.listen(ctx)
 	done := make(chan struct{})
 	workerDone := make(chan struct{})

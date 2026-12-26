@@ -72,7 +72,20 @@ start_web(){
   [[ $https_origin =~ ^https://[a-z0-9.-]+(:[0-9]+)?$ ]] || fail "Invalid HTTPS origin"
   proxy=1
  fi
- unit web "$appuser" 400M "" /usr/bin/env LIVE_ADDR="$LIVE_ADDR" PUBLIC_ORIGIN="$PUBLIC_ORIGIN" WEB_DIR="$WEB_DIR" \
+ local wa_path="" wa_ids="" wa_ipv4=0 wa_edge=""
+ if [[ -s config/wa-members ]];then
+  wa_ids=$(cat config/wa-members)
+  [[ $wa_ids =~ ^[a-f0-9]{32}(,[a-f0-9]{32})*$ ]] || fail "Invalid wa-members"
+  wa_path="$root/wa-data"
+  [[ ! -L $wa_path ]] || fail "Invalid wa-data path"
+  install -d -m 700 -o "$appuser" -g "$group" "$wa_path"
+  if [[ -f config/wa-ipv4-only ]];then wa_ipv4=1;fi
+  if [[ -d config/wa-edge ]];then
+   wa_edge="$root/config/wa-edge"
+   [[ -s $wa_edge/identity && -s $wa_edge/known_hosts ]] || fail "Incomplete WhatsApp edge configuration"
+  fi
+ fi
+ unit web "$appuser" 400M "$wa_path" /usr/bin/env WA_EDGE_DIR="$wa_edge" WA_DATA_DIR="$wa_path" WA_MEMBER_IDS="$wa_ids" WA_IPV4_ONLY="$wa_ipv4" LIVE_ADDR="$LIVE_ADDR" PUBLIC_ORIGIN="$PUBLIC_ORIGIN" WEB_DIR="$WEB_DIR" \
    HTTPS_ORIGIN="$https_origin" TRUST_PROXY="$proxy" \
    MYSQL_ADDR="$MYSQL_ADDR" MYSQL_USER="$MYSQL_USER" MYSQL_DATABASE="$MYSQL_DATABASE" MYSQL_PASSWORD_FILE="$MYSQL_PASSWORD_FILE" \
    REDIS_ADDR="$REDIS_ADDR" REDIS_PASSWORD_FILE="$REDIS_PASSWORD_FILE" CHANNELS_FILE="$CHANNELS_FILE" GOMEMLIMIT=230MiB "$root/app"
@@ -144,7 +157,7 @@ case "${1:-}" in
  preflight) preflight ;;
  verify) verify ;;
  start) [[ -f private/initialized ]];preflight;start_db;start_cache;start_web;verify ;;
- restart-web) [[ -f private/initialized ]];systemctl stop order-chat-web;start_web;verify ;;
+ restart-web) [[ -f private/initialized ]];if systemctl is-active --quiet order-chat-web;then systemctl stop order-chat-web;fi;start_web;verify ;;
  backup) backup ;;
  stop) [[ -f private/initialized ]];systemctl stop order-chat-web;systemctl stop order-chat-redis;systemctl stop order-chat-mysql ;;
  *) fail "Use init, preflight, verify, start, restart-web, backup or stop" ;;

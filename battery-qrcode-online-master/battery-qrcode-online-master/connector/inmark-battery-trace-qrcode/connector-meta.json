@@ -1,0 +1,27 @@
+{
+  "name": "电池追溯查询服务",
+  "name_zh": "电池追溯查询服务",
+  "name_en": "Battery Trace Service",
+  "description": "Manage battery traceability products through natural language: search products, view details and version history, batch edit specs, create and attach child products, trigger translation, and publish to the public trace page.",
+  "description_zh": "用自然语言管理电池追溯产品与二维码：搜索产品、查看详情与版本历史、批量修改规格、新建与关联子产品、触发多语言翻译、发布到公开页。",
+  "description_en": "Manage battery traceability products and QR codes in natural language: search products, view details and version history, batch edit specs, create and attach child products, trigger multi-language translation, and publish to the public trace page.",
+  "source": "inmark-battery-trace-qrcode",
+  "type": "mcp",
+  "auth_mode": "token",
+  "version": "1.0.0",
+  "minWorkbuddyVersion": "4.24.0",
+  "examples_zh": [
+    "搜索型号为 18650 的电池产品",
+    "把产品 123 的额定容量改成 3000mAh，先给我看预览",
+    "在产品 100 下新建一个子产品，对内命名「客户A·欧盟版」",
+    "把产品 123 触发多语言翻译后发布到公开页",
+    "查一下产品 123 的版本历史，回滚到上一次保存的版本"
+  ],
+  "examples_en": [
+    "Search for battery products with model 18650",
+    "Change product 123's rated capacity to 3000mAh, show me a preview first",
+    "Create a child product under product 100 named 'Customer A - EU version'",
+    "Trigger multi-language translation for product 123 then publish it",
+    "Show version history of product 123 and roll back to the last saved version"
+  ]
+}

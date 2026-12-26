@@ -1,0 +1,8 @@
+/* 手写签名板：画布固定 3:1 比例，必须有明确宽度约束（组件内部按 offsetWidth 反推像素宽度） */
+.signature-pad { position: relative; }
+.signature-pad-canvas { display: block; width: 100%; aspect-ratio: 3 / 1; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: crosshair; touch-action: none; }
+.signature-pad-hint { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #9aa49e; font-size: 15px; letter-spacing: 2px; pointer-events: none; }
+.signature-pad-actions { margin-top: 8px; }
+/* 上传图片后的提示条：告诉用户当前用的是抠图结果还是原图，可以切换 */
+.signature-import-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 8px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: #f6f8f6; font-size: 13px; }
+.signature-import-text { flex: 1 1 200px; min-width: 0; color: var(--muted); }

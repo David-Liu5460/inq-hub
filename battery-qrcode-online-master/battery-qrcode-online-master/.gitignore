@@ -1,0 +1,12 @@
+node_modules/
+client/dist/
+server/public/
+server/ssr/
+.env
+server/.env
+server/uploads/
+*.log
+.DS_Store
+.deploy/
+config/publish-config/*.yaml
+.codebuddy/tmp/*

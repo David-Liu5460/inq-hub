@@ -1,0 +1,31 @@
+{
+  "name": "inmark-battery-trace-qrcode",
+  "version": "1.0.0",
+  "description": "用自然语言查询和管理电池追溯产品与二维码：搜索产品、查看详情与版本历史、批量修改规格、新建与关联子产品、触发多语言翻译、发布到公开页。",
+  "extensions": {
+    "com.doubao": {
+      "displayName": {
+        "zh": "电池追溯查询服务",
+        "en": "Battery Trace Service"
+      },
+      "displayDescription": {
+        "zh": "查询和管理电池追溯产品、二维码、子产品与发布状态，修改前先预览确认。",
+        "en": "Query and manage battery traceability products, QR codes, child products and publishing status, with preview before any write."
+      },
+      "icon": "./com.doubao/assets/plugin-icon.png",
+      "chatIcon": "./com.doubao/assets/plugin-icon.png",
+      "mcpServers": {
+        "inmark-battery-trace-qrcode": {
+          "displayName": {
+            "zh": "电池追溯服务",
+            "en": "Battery Trace Service"
+          },
+          "displayDescription": {
+            "zh": "提供产品搜索、详情、版本历史、批量修改、子产品管理、多语言翻译与发布等 12 个工具。",
+            "en": "Provides 12 tools: product search, detail, revision history, batch edit, child product management, translation and publishing."
+          }
+        }
+      }
+    }
+  }
+}

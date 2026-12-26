@@ -55,8 +55,9 @@ func (u *unit) list(a *Member, name string, q url.Values, out object) {
 	skip := number(q.Get("page"), 1, 1000000) - 1
 	tail := fmt.Sprintf(" LIMIT %d OFFSET %d", limit, skip*limit)
 	var f where
-	if q.Get("channel") == "whatsapp" {
-		f.add("p.f_channel IN (SELECT f_id FROM channels WHERE f_platform='WhatsApp API')")
+	platform := map[string]string{"whatsapp": "WhatsApp API", "site": "聊天插件", "facebook": "Messenger", "instagram": "Instagram"}[q.Get("channel")]
+	if platform != "" {
+		f.add("p.f_channel IN (SELECT f_id FROM channels WHERE f_platform=?)", platform)
 	} else {
 		f.eq("p.f_channel", q.Get("channel"))
 	}
@@ -131,7 +132,13 @@ func (u *unit) list(a *Member, name string, q url.Values, out object) {
 					f.add("c.f_unread=0")
 				}
 				var counts [7]int
-				e := u.QueryRowContext(u.ctx, "SELECT COUNT(IF(c.f_closed=0,1,NULL)),COUNT(IF(c.f_closed=0 AND c.f_owner=?,1,NULL)),COUNT(IF(c.f_closed=0 AND a.f_ai,1,NULL)),COUNT(IF(c.f_closed=0 AND c.f_owner='',1,NULL)),COUNT(IF(c.f_closed=0 AND c.f_owner<>'' AND c.f_owner<>?,1,NULL)),COUNT(IF(c.f_closed=0 AND c.f_helper=?,1,NULL)),COUNT(IF(c.f_closed>0,1,NULL)) FROM chats c LEFT JOIN members a ON c.f_owner=a.f_id WHERE "+u.scope(a, "c", true), a.ID, a.ID, a.ID).Scan(&counts[0], &counts[1], &counts[2], &counts[3], &counts[4], &counts[5], &counts[6])
+				countWhere := u.scope(a, "c", true)
+				countArgs := []any{a.ID, a.ID, a.ID}
+				if platform != "" {
+					countWhere += " AND EXISTS(SELECT 1 FROM contacts cp JOIN channels ch ON cp.f_channel=ch.f_id WHERE cp.f_id=c.f_contact AND ch.f_platform=?)"
+					countArgs = append(countArgs, platform)
+				}
+				e := u.QueryRowContext(u.ctx, "SELECT COUNT(IF(c.f_closed=0,1,NULL)),COUNT(IF(c.f_closed=0 AND c.f_owner=?,1,NULL)),COUNT(IF(c.f_closed=0 AND a.f_ai,1,NULL)),COUNT(IF(c.f_closed=0 AND c.f_owner='',1,NULL)),COUNT(IF(c.f_closed=0 AND c.f_owner<>'' AND c.f_owner<>?,1,NULL)),COUNT(IF(c.f_closed=0 AND c.f_helper=?,1,NULL)),COUNT(IF(c.f_closed>0,1,NULL)) FROM chats c LEFT JOIN members a ON c.f_owner=a.f_id WHERE "+countWhere, countArgs...).Scan(&counts[0], &counts[1], &counts[2], &counts[3], &counts[4], &counts[5], &counts[6])
 				if e != nil {
 					u.err = e
 					return

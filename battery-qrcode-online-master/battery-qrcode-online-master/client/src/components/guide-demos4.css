@@ -1,0 +1,91 @@
+/* ===== 教程新增演示：合规、DoC、标签、工具箱、查询、API 令牌 ===== */
+.gd4-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.gd4-top b{font-family:'Noto Serif SC',serif;font-size:12px;color:#244331}
+.gd4-top>span{font-size:9px;color:#849388}
+.gd4-top>div{display:flex;gap:5px}
+.gd4-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.gd4-tabs span{padding:4px 9px;border:1px solid #dbe5dc;border-radius:12px;background:#fff;color:#8c9a8f;font-size:8px}
+.gd4-tabs span.on{background:#1c654b;border-color:#1c654b;color:#fff}
+.gd4-form,.gd4-preview,.gd4-doc-main,.gd4-label-main,.gd4-token-form,.gd4-token-tip{background:#fff;border:1px solid #e0e8e0;border-radius:8px;padding:12px}
+.gd4-two{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;height:calc(100% - 66px)}
+.gd4-form .gd-field{margin-bottom:9px}
+.gd4-lang{margin:8px 0;padding:7px 9px;border-radius:5px;background:#eef6f0;color:#2c6b4b;font-size:8px}
+.gd4-custom{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px dashed #cfdccf;border-radius:6px;color:#8a978d;font-size:8px;transition:all .4s}
+.gd4-custom.on{border-color:#7fb793;background:#f2f9f4;color:#256a49}
+.gd4-preview{position:relative;overflow:hidden}
+.gd4-preview>b{font-size:9px;color:#31533e}
+.gd4-preview>p{margin:12px 0 4px;font-size:11px;font-weight:600;color:#244331;line-height:1.6}
+.gd4-preview>small{font-size:8px;color:#91a096}
+.gd4-preview>em{position:absolute;left:10px;bottom:12px;padding:4px 8px;background:#e7f3eb;color:#2b7251;border-radius:4px;font-size:8px;font-style:normal}
+
+.gd4-doc{display:grid;grid-template-columns:148px 1fr;gap:10px;padding:12px 14px}
+.gd4-doc-side{display:flex;flex-direction:column;gap:5px}
+.gd4-doc-side div{padding:7px 8px;border-radius:5px;background:#fff;border:1px solid #e3eae2;color:#8c9a8f;font-size:8px;transition:all .4s}
+.gd4-doc-side div.on{background:#1c654b;border-color:#1c654b;color:#fff;font-weight:600}
+.gd4-doc-main{position:relative;height:100%}
+.gd4-doc-paper{position:relative;height:calc(100% - 30px);padding:18px 20px;border:1px solid #dfe6dd;background:linear-gradient(#fff,#fbfdfb);font-size:8px;color:#3f5546;line-height:1.9}
+.gd4-doc-paper h4{margin:0 0 12px;font-size:12px;letter-spacing:.06em;text-align:center;color:#244331}
+.gd4-doc-sign{position:absolute;left:20px;right:20px;bottom:22px;display:flex;justify-content:space-between;align-items:flex-end;font-size:8px;color:#4d6656}
+.gd4-stamp{padding:8px 10px;border:2px solid #c0574c;border-radius:50%;color:#c0574c;font-size:7px;font-weight:700;text-align:center;line-height:1.2;transform:rotate(-12deg);animation:gd4-stamp .6s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes gd4-stamp{from{opacity:0;transform:rotate(-32deg) scale(2.2)}to{opacity:1;transform:rotate(-12deg) scale(1)}}
+
+.gd4-labels{display:grid;grid-template-columns:170px 1fr;gap:12px;padding:12px 14px}
+.gd4-label-list>div{padding:8px 9px;border:1px solid #e2e9e1;border-radius:5px;background:#fff;color:#8b998e;font-size:8px;margin-top:6px;transition:all .4s}
+.gd4-label-list>div.on{border-color:#8dbda0;background:#eff7f1;color:#255f45;font-weight:600}
+.gd4-label-list>b{font-size:10px;color:#31533e}
+.gd4-label-main{position:relative;display:flex;flex-direction:column;height:100%}
+.gd4-label-canvas{position:relative;width:290px;height:142px;margin:12px auto 10px;padding:10px 12px;border:1px solid #cbd8cd;border-radius:4px;background:#fff;box-shadow:0 5px 14px rgba(30,60,40,.08);opacity:.45;transition:opacity .5s,transform .5s}
+.gd4-label-canvas.ready{opacity:1;transform:translateY(-2px)}
+.gd4-label-brand{padding-bottom:5px;border-bottom:1px solid #e2eae1;font-size:8px;font-weight:700;color:#1f6647}
+.gd4-label-line{display:flex;justify-content:space-between;margin-top:7px;font-size:8px;color:#3f5546}
+.gd4-label-line b{font-size:10px;color:#244331}
+.gd4-label-line small{font-size:7px;color:#718276}
+.gd4-label-qr{position:absolute;right:14px;top:64px;width:54px;height:54px;border:4px solid #fff;background-color:#fff;background-image:repeating-conic-gradient(#173d2d 0 25%,#fff 0 50%);background-size:7px 7px;animation:gd4-pop .45s ease both}
+.gd4-label-tip{margin-top:auto;text-align:center;font-size:8px;color:#849388}
+
+.gd4-tools{padding:12px 14px}
+.gd4-cards{display:grid;grid-template-columns:1fr 1fr;gap:9px;height:calc(100% - 32px)}
+.gd4-card{position:relative;padding:11px;border:1px solid #e0e8e0;border-radius:7px;background:#fff;color:#8b998e;transition:all .4s}
+.gd4-card.on{border-color:#7fb793;background:#f4f9f5;box-shadow:inset 3px 0 0 #2f7a53;color:#31533e}
+.gd4-card>span{display:inline-flex;margin-right:6px;color:#2f7a53}
+.gd4-card>b{font-size:9px}
+.gd4-detail{margin:8px 0 0;white-space:pre-wrap;font-family:inherit;font-size:7.5px;line-height:1.6;color:#4c6455}
+
+.gd4-lookup{display:grid;grid-template-columns:1fr 170px;gap:12px;padding:14px 16px;height:100%}
+.gd4-lookup-page,.gd4-lookup-side{background:#fff;border:1px solid #e0e8e0;border-radius:8px;padding:12px}
+.gd4-lookup-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid #e6ece5;font-size:9px;color:#31533e}
+.gd4-lookup-head span{color:#2f7a53}
+.gd4-lookup-empty{margin-top:58px;text-align:center;color:#95a199;font-size:9px}
+.gd4-lookup-input{display:flex;gap:6px;margin-top:32px;padding:7px 9px;border:1px solid #cddbcf;border-radius:5px;background:#fbfdfb;font-size:8px;color:#3f5546}
+.gd4-lookup-input button{margin-left:auto;padding:3px 8px;border:0;border-radius:4px;background:#1c654b;color:#fff;font-size:8px}
+.gd4-result{margin-top:14px;padding:10px;border-radius:5px;background:#f3f6f3;color:#849388;font-size:8px}
+.gd4-result.ok{background:#e9f5ed;color:#246948;animation:gd4-pop .4s ease both}
+.gd4-lookup-side>b{font-size:9px;color:#31533e}
+.gd4-lookup-side p{font-size:8px;line-height:1.7;color:#819087}
+.gd4-lookup-side div{padding:7px 8px;background:#f2f8f3;border-radius:5px;color:#2f7a53;font-size:8px}
+
+.gd4-token{display:grid;grid-template-columns:1.3fr .7fr;gap:12px;padding:12px 14px}
+.gd4-token-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eef2ed;font-size:8px;color:#819087}
+.gd4-token-row b{color:#3f5546}
+.gd4-code{margin-top:10px;padding:10px;border-radius:5px;background:#173b2d;color:#d8ecdf;font-family:ui-monospace,Menlo,monospace;font-size:8px;line-height:1.7}
+.gd4-response,.gd4-revoked{margin-top:8px;padding:7px 9px;border-radius:5px;font-size:8px}
+.gd4-response{background:#e9f5ed;color:#246948}.gd4-revoked{background:#fdeeed;color:#b24942}
+.gd4-token-tip{background:#f5f9f5}
+.gd4-token-tip>b{margin-left:5px;font-size:9px;color:#31533e}
+.gd4-token-tip p{font-size:8px;line-height:1.7;color:#7f8e84}
+.gd4-token-copy{padding:8px;border:1px dashed #b6cdbb;border-radius:5px;background:#fff;color:#2f7a53;font-size:8px}
+.gd4-token-copy small{display:block;margin-top:4px;color:#b07a3b}
+
+.gd4-euqr{display:grid;grid-template-columns:1fr 190px;gap:14px;padding:12px 16px;height:100%}
+.gd4-euqr-phone{max-width:360px;margin:auto;background:#fff;border:1px solid #dce5dc;border-radius:14px;padding:12px;box-shadow:0 8px 24px rgba(24,60,40,.1)}
+.gd4-euqr-head{display:flex;align-items:center;gap:6px;padding-bottom:9px;border-bottom:1px solid #e7ede6;color:#2f7a53;font-size:9px}
+.gd4-euqr-brand{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0;color:#244331}
+.gd4-euqr-brand b{font-size:12px}.gd4-euqr-brand span{font-size:8px;color:#8a978d}
+.gd4-euqr-block{padding:7px 9px;margin-top:6px;border:1px solid #e6ece5;border-radius:5px;background:#fafcf9;opacity:.35;transition:all .45s}
+.gd4-euqr-block.shown{opacity:1}.gd4-euqr-block.on{border-color:#83b79a;background:#eef7f1;box-shadow:0 0 0 2px rgba(47,122,83,.1)}
+.gd4-euqr-block b{display:block;font-size:8px;color:#31533e}.gd4-euqr-block span{display:block;margin-top:2px;font-size:7.5px;color:#7e8d82}
+.gd4-euqr-note{align-self:center;padding:12px;background:#fff;border:1px solid #e0e8e0;border-radius:8px;color:#31533e}
+.gd4-euqr-note p{font-size:8px;line-height:1.7;color:#7f8e84}
+
+.gd4-pop{animation:gd4-pop .45s ease both}
+@keyframes gd4-pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}

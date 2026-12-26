@@ -1,3 +1,4 @@
+import { crm } from "./crm";
 import { live, usePage } from "./live";
 import { useState } from "react";
 import { Plus, Download, Settings2 } from "lucide-react";
@@ -208,6 +209,7 @@ export function Team() {
   );
 }
 export function Connections() {
+  const { jump } = crm();
   const { s: base, cmd, modal, sub } = useDesk(),
     { s, data, pager } = usePage(base, "operations"),
     [q, Q] = useState("");
@@ -252,7 +254,11 @@ export function Connections() {
               请由管理员在服务端渠道配置中填写{name}
               的官方凭据，重启服务后再配置平台回调。
             </p>
-            <p>回调路径为 /hooks/渠道标识。请勿在工作台填写个人密码。</p>
+            <p>
+              请勿在工作台填写个人密码。
+              {name === "WhatsApp API" &&
+                "手机扫码绑定请前往「沟通 → WhatsApp 对话」。"}
+            </p>
           </>
         ),
       });
@@ -282,9 +288,14 @@ export function Connections() {
         {pager}
       </div>
       {sub === "WhatsApp 管理" && (
-        <button className="primary" onClick={() => edit("WhatsApp API")}>
-          接入 WhatsApp
-        </button>
+        <div className="flex wrap">
+          <button className="primary" onClick={() => jump("WhatsApp")}>
+            扫码登录与对话
+          </button>
+          <button className="btn" onClick={() => edit("WhatsApp API")}>
+            企业渠道接入说明
+          </button>
+        </div>
       )}
       {sub === "已添加渠道" || sub === "WhatsApp 管理" ? (
         <Table

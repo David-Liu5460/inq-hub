@@ -1,0 +1,30 @@
+/* 标签管理列表：卡片网格复用 .template-grid / .template-card，这里只管缩略图、引用产品与操作区 */
+.lm-toolbar{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.lm-count{font-size:12px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.lm-card .ant-card-body{display:flex;flex-direction:column;height:100%}
+.lm-thumb{height:156px;width:100%;display:flex;align-items:center;justify-content:center;padding:8px;border:1px solid var(--line);border-radius:8px;background:repeating-conic-gradient(#eef1ee 0 25%,#f7f8f7 0 50%) 0 0/16px 16px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.lm-thumb:hover{border-color:var(--green);box-shadow:0 2px 10px rgba(23,99,74,.14)}
+.lm-thumb:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.lm-thumb img{display:block;max-width:100%;max-height:100%;background:#fff;box-shadow:0 1px 5px rgba(17,37,28,.28)}
+.lm-thumb .ant-spin{margin:0}
+.lm-thumb-text{font-size:12px;color:var(--muted)}
+.lm-thumb-deleted{cursor:default;border-style:dashed;background:#fafbfa;text-align:center;line-height:1.6}
+.lm-thumb-deleted:hover{border-color:var(--line);box-shadow:none}
+.lm-card h3{display:flex;align-items:center;gap:8px;margin:14px 0 6px}
+.lm-card h3 span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lm-meta{font-size:12px;color:var(--muted);margin-bottom:10px}
+.lm-refs{display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap;min-height:24px;margin-bottom:14px}
+.lm-refs-label{font-size:12px;color:var(--muted);line-height:22px;flex-shrink:0}
+.lm-refs .ant-tag{margin:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lm-actions{display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+.lm-actions .lm-more{margin-left:auto}
+
+/* 二维码列表「打印标签」弹窗 */
+.label-ref.ant-select{width:100%;margin-bottom:10px}
+.label-ref-row{display:flex;gap:8px;margin-bottom:10px}
+.label-ref-row .ant-select{margin-bottom:0}
+.label-ref-language.ant-select{width:150px;flex-shrink:0}
+.label-ref-grow.ant-select{flex:1;min-width:0;width:auto}
+.label-ref-preview{display:flex;align-items:center;justify-content:center;min-height:180px;padding:24px;border:1px solid var(--line);border-radius:8px;background:repeating-conic-gradient(#eef1ee 0 25%,#f7f8f7 0 50%) 0 0/16px 16px}
+.label-ref-preview img{display:block;max-width:100%;height:auto;background:#fff;box-shadow:0 1px 6px rgba(17,37,28,.3)}
+.label-ref-preview .ant-spin{margin:0}

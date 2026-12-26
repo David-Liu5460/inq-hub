@@ -1,0 +1,36 @@
+{
+  "name": "battery-qrcode-online",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "欧盟电池法规二维码追溯查询服务",
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build && npm --prefix client run build:ssr && node scripts/prepare-public.js",
+    "start": "node server/src/index.js",
+    "init:db": "node server/database/init-db.js",
+    "migrate": "node server/database/migrate.js",
+    "test": "node --test server/tests/*.test.js",
+    "test:api": "node scripts/api-coverage.js",
+    "deploy": "node scripts/publish.js",
+    "publish": "node scripts/publish.js",
+    "backup": "node scripts/run-backup.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.5",
+    "dotenv": "^16.6.1",
+    "js-yaml": "^4.1.0",
+    "qiniu": "^7.15.2",
+    "ssh2": "^1.16.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

@@ -8,3 +8,4 @@ web/dist/
 server/order-chat
 *.tar.gz
 .DS_Store
+wa-data/

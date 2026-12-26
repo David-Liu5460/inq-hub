@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "inmark-battery-trace-qrcode": {
+      "type": "streamableHttp",
+      "url": "https://${BATTERY_MCP_HOST}/mcp",
+      "headers": {
+        "Authorization": "Bearer ${BATTERY_MCP_TOKEN}"
+      },
+      "timeout": 30000
+    }
+  }
+}

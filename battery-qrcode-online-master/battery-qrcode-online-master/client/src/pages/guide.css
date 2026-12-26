@@ -1,0 +1,153 @@
+/* ===== 使用教程页 ===== */
+.landing-page.guide-page{background:#fff;overflow-x:clip;overflow-y:visible}.guide-page .landing-header{background:rgba(250,251,248,.96)}
+.guide-hero{padding:126px 0 54px;background:linear-gradient(135deg,#f3f5ee 0%,#fafbf8 55%,#eef3ee 100%);border-bottom:1px solid #e1e7e0;text-align:center;position:relative;overflow:hidden}
+.guide-hero:before{content:'G';position:absolute;right:4%;top:20px;font:italic 330px Georgia,serif;color:rgba(24,92,69,.025);pointer-events:none}
+.guide-hero .faq-hero-content h1{font-size:clamp(38px,4vw,54px);line-height:1.45}
+.guide-main{padding:72px 0 104px}
+.guide-layout{display:grid;grid-template-columns:236px minmax(0,1fr);gap:70px;align-items:start}
+
+/* 侧栏 */
+.guide-sidebar{position:sticky;top:105px;max-height:calc(100vh - 130px);overflow-y:auto}
+.guide-sidebar>span{display:block;color:#8a958d;font-size:9px;font-weight:700;letter-spacing:.16em;margin:0 0 15px 12px}
+.guide-sidebar nav{display:flex;flex-direction:column;gap:3px}
+.guide-sidebar nav button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:1px solid transparent;border-radius:7px;background:transparent;color:#4e6054;text-align:left;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.guide-sidebar nav button>.anticon:first-child{font-size:14px;color:#5b846b;flex:none}
+.guide-sidebar nav button span{min-width:0;font-size:12px;font-weight:600;line-height:1.4}
+.guide-sidebar nav button>.anticon:last-child{margin-left:auto;font-size:9px;color:var(--l-green);flex:none}
+.guide-sidebar nav button:hover{background:#f3f7f2;border-color:#e0e8df}
+.guide-sidebar nav button.is-active{background:#eaf2e9;border-color:#d3e3d4;color:#174c36}
+.guide-sidebar nav button.is-active>.anticon:first-child{color:#215c43}
+.guide-sidebar nav button.is-sub{padding-left:24px;background:transparent;border-color:transparent}
+.guide-sidebar nav button.is-sub>.anticon:first-child{font-size:11px;color:#8fa698}
+.guide-sidebar nav button.is-sub span{font-size:11px;font-weight:500;color:#6c7c71}
+.guide-sidebar nav button.is-sub.is-active{background:#f0f6f0;border-color:#dfebe0}
+.guide-sidebar-help{margin-top:24px;padding:18px;background:#f3f6f1;border:1px solid #e0e7de;border-radius:8px}
+.guide-sidebar-help>.anticon{color:#396d50;font-size:18px;margin-bottom:11px}
+.guide-sidebar-help b{display:block;color:#294635;font-size:12px}
+.guide-sidebar-help p{color:#7b877e;font-size:10px;line-height:1.7;margin:7px 0 12px}
+.guide-sidebar-help a{display:inline-flex;align-items:center;gap:6px;color:var(--l-green);font-size:11px;font-weight:600}
+
+/* 章节 */
+.guide-content{min-width:0}
+.guide-chapter{scroll-margin-top:104px;margin-bottom:66px}
+.guide-chapter-heading{display:flex;align-items:flex-start;gap:15px;padding-bottom:22px;border-bottom:1px solid #e3e8e2;margin-bottom:26px}
+.guide-chapter-icon{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:9px;background:#eaf2e9;color:#2f6748;font-size:19px;flex:none}
+.guide-eyebrow{display:block;color:#7f9a88;font-size:9px;font-weight:700;letter-spacing:.16em;margin:2px 0 6px}
+.guide-chapter-heading h2{font-family:'Noto Serif SC','Songti SC',Georgia,serif;color:#203a2b;font-size:24px;font-weight:600;margin:0}
+.guide-chapter-heading p{color:#6f7d73;font-size:12px;line-height:1.9;margin:9px 0 0;max-width:760px}
+
+/* 概览卡片 */
+.guide-overview-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.guide-overview-card{padding:20px 22px;border:1px solid #e2e8e1;border-radius:9px;background:#fafbf9;transition:border-color .2s,box-shadow .2s}
+.guide-overview-card:hover{border-color:#bcd3c3;box-shadow:0 8px 24px rgba(28,54,38,.06)}
+.guide-overview-card>span{display:inline-flex;color:#4f8466;font-size:15px;margin-bottom:10px}
+.guide-overview-card b{display:block;color:#294735;font-size:13px;margin-bottom:7px}
+.guide-overview-card p{margin:0;color:#6f7d73;font-size:11px;line-height:1.85}
+
+/* 模块介绍卡 */
+.guide-module-card{border:1px solid #e2e8e1;border-radius:10px;overflow:hidden;background:#fff}
+.guide-module-head{display:flex;align-items:center;gap:14px;padding:20px 24px;background:linear-gradient(90deg,#f4f8f3,#fafbf9);border-bottom:1px solid #e6ece5}
+.guide-module-icon{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:9px;background:#215c43;color:#fff;font-size:18px;flex:none}
+.guide-module-head h3{margin:0;color:#203a2b;font-family:'Noto Serif SC',serif;font-size:17px;font-weight:600}
+.guide-module-head code{display:block;margin-top:3px;color:#8b9a8e;font-size:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.guide-module-go{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:var(--l-green);font-size:11px;font-weight:600;white-space:nowrap}
+.guide-module-go:hover{text-decoration:underline}
+.guide-module-lead{margin:0;padding:18px 24px 4px;color:#5c6d61;font-size:12px;line-height:1.85}
+.guide-point-list{list-style:none;margin:0;padding:8px 24px 18px}
+.guide-point-list li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:11px 0;border-bottom:1px dashed #e8ede7}
+.guide-point-list li:last-child{border-bottom:0}
+.guide-point-list b{color:#2c4b39;font-size:11.5px;line-height:1.6}
+.guide-point-list span{color:#6d7b71;font-size:11.5px;line-height:1.8}
+
+/* 提示条 */
+.guide-callout{display:flex;align-items:flex-start;gap:11px;margin:16px 24px 22px;padding:13px 15px;background:#f3f7f2;border:1px solid #dbe8dc;border-radius:7px;color:#4c6857;font-size:11px;line-height:1.8}
+.guide-callout>.anticon{color:#4f8466;font-size:14px;margin-top:2px;flex:none}
+.guide-callout.strong{margin:18px 0 0;background:#f0f6f1;border-color:#d3e4d6;color:#3c5a48}
+.guide-callout a{color:var(--l-green);font-weight:600;text-decoration:underline}
+
+/* 五步流程 */
+.guide-flow{position:relative;padding-left:4px}
+.guide-step{position:relative;display:grid;grid-template-columns:42px minmax(0,1fr);gap:18px;padding-bottom:26px}
+.guide-step:not(:last-child):before{content:'';position:absolute;left:20px;top:42px;bottom:0;width:1px;background:linear-gradient(#c9dccd,#e6ede7)}
+.guide-step-num{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:#215c43;color:#fff;font:italic 15px Georgia,serif;flex:none;z-index:1}
+.guide-step-body h4{margin:4px 0 7px;color:#254333;font-size:14px}
+.guide-step-body p{margin:0;color:#6d7b71;font-size:11.5px;line-height:1.85}
+.guide-step-body .guide-inline-code{display:inline-block;margin-top:8px;padding:5px 10px;background:#f4f7f3;border:1px solid #e2eae1;border-radius:5px;color:#43614e;font-size:10px;font-family:ui-monospace,Menlo,monospace}
+
+/* 两列/三列小卡 */
+.guide-cards-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.guide-cards-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.guide-mini-card{padding:18px 20px;border:1px solid #e2e8e1;border-radius:9px;background:#fafbf9}
+.guide-mini-card h4{margin:0 0 11px;color:#294735;font-size:13px;font-family:'Noto Serif SC',serif}
+.guide-mini-card p{margin:0;color:#6d7b71;font-size:11px;line-height:1.85}
+.guide-mini-card ul{list-style:none;margin:0;padding:0}
+.guide-mini-card li{position:relative;padding:6px 0 6px 14px;color:#6d7b71;font-size:11px;line-height:1.8}
+.guide-mini-card li:before{content:'';position:absolute;left:0;top:13px;width:5px;height:5px;border-radius:50%;background:#7fae90}
+.guide-mini-card li b{color:#2c4b39}
+
+/* 字段表 */
+.guide-tab-block{margin-bottom:30px;border:1px solid #e2e8e1;border-radius:10px;overflow:hidden}
+.guide-tab-head{display:flex;align-items:flex-start;gap:12px;padding:18px 20px;background:linear-gradient(90deg,#f4f8f3,#fbfcfa);border-bottom:1px solid #e6ece5}
+.guide-tab-no{font:italic 16px Georgia,serif;color:#b08f52;flex:none;padding-top:2px}
+.guide-tab-icon{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:7px;background:#e7f0e7;color:#2f6748;font-size:15px;flex:none}
+.guide-tab-head h4{margin:0 0 5px;color:#254333;font-family:'Noto Serif SC',serif;font-size:15px}
+.guide-tab-head p{margin:0;color:#758279;font-size:11px;line-height:1.8}
+.guide-table-wrap{overflow-x:auto}
+.guide-table{width:100%;border-collapse:collapse;font-size:11px;min-width:560px}
+.guide-table th{background:#f7faf6;color:#62766a;font-weight:600;text-align:left;padding:11px 16px;border-bottom:1px solid #e2e9e1;white-space:nowrap}
+.guide-table th:nth-child(1){width:150px}.guide-table th:nth-child(2){width:78px}
+.guide-table td{padding:11px 16px;border-bottom:1px solid #edf1ec;color:#6b7a70;line-height:1.75;vertical-align:top}
+.guide-table tr:last-child td{border-bottom:0}
+.guide-field-name{color:#2c4b39;font-weight:600}
+.guide-required{display:inline-block;padding:2px 7px;border-radius:4px;background:#f0f3ef;color:#879488;font-size:10px;white-space:nowrap}
+.guide-required.yes{background:#fdf0e7;color:#a56a34}
+
+/* 要点面板 */
+.guide-point-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.guide-point-panel>div{padding:18px 20px;border:1px solid #e2e8e1;border-left:3px solid #6ea082;border-radius:0 8px 8px 0;background:#fafbf9}
+.guide-point-panel b{display:block;color:#294735;font-size:12.5px;margin-bottom:8px}
+.guide-point-panel p{margin:0;color:#6d7b71;font-size:11px;line-height:1.85}
+.guide-sub-block{margin-top:20px;padding:18px 20px;border:1px solid #e2e8e1;border-radius:9px;background:#fafbf9}
+.guide-sub-block h4{margin:0 0 9px;color:#294735;font-size:13px;font-family:'Noto Serif SC',serif}
+.guide-sub-block h4 .anticon{color:#4f8466;margin-right:7px}
+.guide-sub-block p{margin:0;color:#6d7b71;font-size:11px;line-height:1.85}
+
+/* 动态演示小标题 */
+.guide-demo-title{display:flex;align-items:center;gap:9px;margin:30px 0 -8px;color:#254333;font-family:'Noto Serif SC',serif;font-size:15px;font-weight:600}
+.guide-demo-title .anticon{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:6px;background:#e7f0e7;color:#2f6748;font-size:14px}
+
+/* 结束块 */
+.guide-end{display:flex;align-items:flex-start;gap:13px;padding:22px 24px;background:#153e2e;border-radius:10px;color:#fff}
+.guide-end>.anticon{color:#8fd0a6;font-size:20px;margin-top:2px}
+.guide-end b{display:block;font-size:14px;margin-bottom:6px}
+.guide-end p{margin:0;color:#b9cfc0;font-size:11px;line-height:1.8}
+.guide-end a{color:#fff;text-decoration:underline}
+
+@media(max-width:900px){.guide-layout{grid-template-columns:200px minmax(0,1fr);gap:38px}.guide-cards-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){
+  .guide-main{padding:52px 0 80px}
+  .guide-layout{display:block}
+  .guide-sidebar{position:static;max-height:none;margin-bottom:38px}
+  .guide-sidebar>span{margin-left:0}
+  .guide-sidebar nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+  .guide-sidebar nav button.is-sub{padding-left:12px}
+  .guide-sidebar-help{display:none}
+  .guide-chapter{scroll-margin-top:85px}
+}
+@media(max-width:520px){
+  .guide-hero{padding:96px 0 38px}
+  .guide-overview-grid,.guide-cards-2,.guide-cards-3,.guide-point-panel{grid-template-columns:1fr}
+  .guide-point-list li{grid-template-columns:1fr;gap:3px}
+  .guide-module-head{flex-wrap:wrap}
+  .guide-module-go{margin-left:0;width:100%}
+  .guide-callout{margin-left:16px;margin-right:16px}
+  .guide-end{padding:18px}
+}
+.guide-table-compliance th:nth-child(2){width:240px}
+.guide-table-compliance th:nth-child(3){width:auto;white-space:normal}
+.guide-table-compliance+.guide-mini-card{margin-bottom:14px}
+.guide-mini-card h4 .anticon{margin-right:7px}
+@media(max-width:520px){.guide-table-compliance th:nth-child(1){width:96px}.guide-table-compliance th:nth-child(2){width:170px}}
+.anchor-copy{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:8px;padding:0;border:0;border-radius:6px;background:transparent;color:#9aa9a0;font-size:12px;vertical-align:middle;cursor:pointer;opacity:.45;transition:opacity .2s,background .2s,color .2s}.guide-chapter h2:hover .anchor-copy,.anchor-copy:focus-visible{opacity:1}.anchor-copy:hover{background:#eef3ee;color:var(--l-green)}
+.guide-chapter.anchor-target,.faq-category.anchor-target,.faq-item.anchor-target{outline:2px solid rgba(36,116,82,.35);outline-offset:8px;border-radius:10px;transition:outline-color .4s}
+.guide-chapter.anchor-target h2,.faq-category.anchor-target h2,.faq-item.anchor-target .faq-question-text{color:#1d6a49}

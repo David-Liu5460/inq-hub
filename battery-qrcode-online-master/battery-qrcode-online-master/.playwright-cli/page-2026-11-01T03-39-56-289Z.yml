@@ -1,0 +1,66 @@
+- main [ref=e11]:
+  - generic [ref=e12]:
+    - link "B Battery Passport" [ref=e13] [cursor=pointer]:
+      - /url: /
+      - generic [ref=e14]: B
+      - generic [ref=e15]: Battery Passport
+    - generic [ref=e16]:
+      - generic [ref=e17]: EU BATTERY REGULATION · 2023/1542
+      - heading "让每一颗电池， 都有可信的数字档案。" [level=1] [ref=e18]:
+        - text: 让每一颗电池，
+        - text: 都有可信的数字档案。
+      - paragraph [ref=e19]: 从制造信息到检测报告，以企业协作和可追溯二维码连接产品、法规与客户。
+      - list [ref=e20]:
+        - listitem [ref=e21]:
+          - img "check-circle" [ref=e22]:
+            - img [ref=e23]
+          - text: 企业级权限与审核发布
+        - listitem [ref=e25]:
+          - img "check-circle" [ref=e26]:
+            - img [ref=e27]
+          - text: 批次、型号、订单多维度追溯
+        - listitem [ref=e29]:
+          - img "check-circle" [ref=e30]:
+            - img [ref=e31]
+          - text: 报告有效期自动提醒
+    - generic [ref=e33]:
+      - img "safety-certificate" [ref=e34]:
+        - img [ref=e35]
+      - text: 数据隔离 · 安全传输 · 独立访问统计
+    - text: Li
+  - generic [ref=e38]:
+    - generic [ref=e39]: WELCOME
+    - heading "欢迎回来" [level=2] [ref=e40]
+    - paragraph [ref=e41]: 使用个人邮箱登录，可加入并管理多家企业。
+    - radiogroup "segmented control" [ref=e42]:
+      - generic [ref=e43]:
+        - generic [ref=e44] [cursor=pointer]:
+          - radio "登录" [checked]
+          - generic "登录" [ref=e45]
+        - generic [ref=e46] [cursor=pointer]:
+          - radio "注册"
+          - generic "注册" [ref=e47]
+    - generic [ref=e48]:
+      - generic [ref=e50]:
+        - generic "邮箱" [ref=e52]
+        - generic [ref=e56]:
+          - img "mail" [ref=e58]:
+            - img [ref=e59]
+          - textbox "邮箱" [ref=e61]:
+            - /placeholder: name@company.com
+      - generic [ref=e63]:
+        - generic "密码" [ref=e65]
+        - generic [ref=e69]:
+          - img "lock" [ref=e71]:
+            - img [ref=e72]
+          - textbox "密码" [ref=e74]:
+            - /placeholder: 登录密码
+          - img "eye-invisible" [ref=e76] [cursor=pointer]:
+            - img [ref=e77]
+      - link "忘记密码？" [active] [ref=e81] [cursor=pointer]:
+        - /url: /forgot-password
+      - button "登录 arrow-right" [ref=e82] [cursor=pointer]:
+        - generic [ref=e83]: 登录
+        - img "arrow-right" [ref=e84]:
+          - img [ref=e85]
+    - paragraph [ref=e87]: 继续即表示您同意仅将本服务用于真实、合法的产品追溯信息管理。

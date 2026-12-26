@@ -1,0 +1,113 @@
+/* 标签排版工作台：占满后台内容区的三栏布局（左：排版与素材，中：画布，右：属性与图层） */
+.label-designer{--ld-pad:32px;margin:calc(var(--ld-pad) * -1);height:calc(100vh - 70px);min-height:560px;display:flex;flex-direction:column;background:#f4f6f4;overflow:hidden}
+.ld-top{display:flex;align-items:center;gap:16px;padding:10px var(--ld-pad);background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.ld-heading{display:flex;flex-direction:column;min-width:0;margin-right:auto}
+.ld-name{font-size:16px;font-weight:600;margin:0;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:360px}
+.ld-dirty{font-style:normal;font-size:11px;font-weight:600;color:#fff;background:var(--gold);border-radius:10px;padding:1px 8px;margin-left:8px;vertical-align:middle}
+.ld-sub{font-size:12px;color:var(--muted);font-weight:400}
+/* 标签名称旁的改名按钮：紧贴名称，与副标题左对齐 */
+.ld-name-row{display:flex;align-items:center;gap:2px;min-width:0}
+.ld-name-row .ld-name{min-width:0}
+.ld-rename.ant-btn{flex-shrink:0;color:var(--muted)}
+.ld-product{width:300px;max-width:100%}
+.ld-language{width:132px;flex-shrink:0}
+.ld-placeholderize.ant-btn{flex-shrink:0;padding-inline:10px}
+.ld-preview.ant-btn{flex-shrink:0;padding-inline:10px}
+.ld-lock.ant-tag{display:inline-flex;align-items:center;gap:4px;max-width:360px;margin:0;padding:3px 8px;font-size:12px;white-space:nowrap}
+.ld-lock.ant-tag .ant-tag-close-icon{flex-shrink:0}
+.ld-top-actions{display:flex;gap:8px;flex-wrap:wrap}
+/* 顶栏右侧工具区：标签尺寸、套用版式、保存、打印 / 导出、更多（新建 / 复制 / 改名 / 删除） */
+.ld-top-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.ld-size-fields{display:flex;flex-direction:column;gap:8px;width:232px}
+.ld-size-fields .ld-inline{margin-top:0}
+.ld-size-fields .ld-tip{margin-top:2px}
+.ld-tpl-list{max-height:none}
+.ld-body{flex:1;display:flex;min-height:0}
+.ld-panel{background:#fff;overflow:auto;padding:14px 12px;flex-shrink:0}
+.ld-left{width:208px;border-right:1px solid var(--line)}
+.ld-right{width:272px;border-left:1px solid var(--line)}
+.ld-panel section+section{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.ld-title{font-size:13px;font-weight:600;color:var(--ink);margin:0 0 10px;display:flex;align-items:baseline;gap:6px}
+.ld-title b{font-size:12px;color:var(--muted);font-weight:500}
+.ld-full{width:100%}
+.ld-tip{font-size:12px;line-height:1.6;color:var(--muted);margin:8px 0 0}
+.ld-tip-center{text-align:center;padding:22px 8px}
+.ld-alert{margin-top:12px}
+
+/* 我的排版 */
+.ld-tpl-list{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;max-height:220px;overflow:auto}
+.ld-tpl{display:flex;flex-direction:column;gap:2px;text-align:left;width:100%;padding:7px 9px;border:1px solid transparent;border-radius:8px;background:transparent;cursor:pointer}
+.ld-tpl:hover{background:#f4f7f5}
+.ld-tpl.is-active{border-color:var(--sage);background:#eef4f0}
+.ld-tpl-name{font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld-tpl.is-active .ld-tpl-name{font-weight:600;color:var(--green)}
+.ld-tpl-meta{font-size:11px;color:var(--muted)}
+.ld-btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ld-btn-grid .ant-btn,.ld-btn-grid .ant-upload{width:100%}
+.ld-chips-label{font-size:12px;color:var(--muted);margin-right:2px}
+.ld-inline{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;color:var(--muted)}
+.ld-inline .ant-input-number{flex:1;min-width:0}
+
+/* 符号图标 */
+.ld-icons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-height:196px;overflow:auto;padding-right:2px}
+.ld-icon{display:flex;align-items:center;justify-content:center;height:38px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;color:var(--ink)}
+.ld-icon:hover:not(:disabled){border-color:var(--green);background:#eef4f0}
+.ld-icon:disabled{cursor:not-allowed;opacity:.55}
+
+/* 属性面板 */
+.ld-props{display:flex;flex-direction:column;gap:10px}
+.ld-props-head{display:flex;align-items:baseline;gap:8px;padding:6px 10px;border-radius:8px;background:#f4f7f5}
+.ld-props-head b{font-size:13px;color:var(--green)}
+.ld-props-head .ld-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld-field{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);min-width:0}
+.ld-field>span:first-child{flex-shrink:0}
+.ld-field .ant-input-number{flex:1;min-width:0}
+.ld-field-stack{flex-direction:column;align-items:stretch;gap:4px}
+.ld-field-grow{flex:1;min-width:0}
+.ld-field-check{flex:1}
+.ld-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ld-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ld-chip{font-size:11px;padding:2px 8px;border-radius:10px;border:1px solid var(--sage);background:#fff;color:var(--green);cursor:pointer}
+.ld-chip:hover{background:var(--sage)}
+.ld-chip-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding-bottom:4px;border-bottom:1px dashed var(--line)}
+.ld-segment{display:inline-flex;flex:1;border:1px solid #d9d9d9;border-radius:6px;overflow:hidden}
+.ld-segment-btn{flex:1;display:flex;align-items:center;justify-content:center;height:24px;border:0;background:#fff;color:var(--muted);cursor:pointer}
+.ld-segment-btn+.ld-segment-btn{border-left:1px solid #e8e8e8}
+.ld-segment-btn.is-active{color:var(--green);background:#eef4f0}
+.ld-color{width:100%;height:24px;padding:0;border:1px solid #d9d9d9;border-radius:6px;background:#fff;cursor:pointer}
+
+/* 图层 */
+.ld-layers{display:flex;flex-direction:column;gap:4px}
+.ld-layer{display:flex;align-items:center;gap:4px;padding:4px 6px 4px 8px;border:1px solid transparent;border-radius:8px;cursor:pointer}
+.ld-layer:hover{background:#f4f7f5}
+.ld-layer.is-active{border-color:var(--sage);background:#eef4f0}
+.ld-layer-text{flex:1;min-width:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ld-layer-text b{color:var(--ink);font-weight:600;margin-right:4px}
+.ld-layer-ops{display:flex;flex-shrink:0}
+
+/* 画布 */
+.ld-center{flex:1;display:flex;flex-direction:column;min-width:0}
+.ld-stagebar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;flex-wrap:wrap}
+.ld-zoom{display:flex;align-items:center;gap:6px}
+.ld-zoom-select{width:108px}
+.ld-stage-hint{text-align:right}
+.ld-stage{flex:1;position:relative;overflow:hidden;background:
+  radial-gradient(circle at 1px 1px,rgba(23,99,74,.09) 1px,transparent 0) 0 0/18px 18px,#eef1ee;touch-action:none}
+.ld-canvas-wrap{position:absolute;inset:0}
+.ld-canvas-wrap .canvas-container{box-shadow:0 8px 28px rgba(17,60,46,.16),0 0 0 1px rgba(23,37,30,.06)}
+
+/* 批量导出 */
+.ld-gen{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fafbfa}
+
+@media(max-width:1100px){.label-designer{--ld-pad:24px}.ld-product{width:240px}}
+@media(max-width:900px){
+  .label-designer{--ld-pad:20px;height:auto;min-height:calc(100vh - 60px);overflow:visible}
+  .ld-body{flex-direction:column}
+  .ld-panel{width:100%;max-height:none}
+  .ld-left{order:2;border-right:0;border-top:1px solid var(--line)}
+  .ld-center{order:1}
+  .ld-stage{height:440px}
+  .ld-right{order:3;border-left:0;border-top:1px solid var(--line)}
+  .ld-name{max-width:200px}
+}
+@media(max-width:800px){.label-designer{--ld-pad:14px}}

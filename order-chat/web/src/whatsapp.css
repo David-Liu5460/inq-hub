@@ -1,0 +1,128 @@
+.wa-direction,
+.wa-flow,
+.wa-label,
+.wa-status,
+.wa-examples {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.wa-direction {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.wa-flow {
+  font-size: 16px;
+  font-weight: 600;
+  color: #134d41;
+  gap: 8px;
+}
+.wa-swap,
+.wa-examples button {
+  font-size: 13px;
+  background: #f2f6f5;
+  border: 1px solid #e4ecea;
+  border-radius: 6px;
+  color: #215e51;
+  padding: 6px 10px;
+}
+.wa-direction select {
+  margin-left: auto;
+  min-width: 105px;
+}
+.wa-panes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+.wa-panes > div {
+  padding: 15px;
+  border: 1px solid #dae4e0;
+  border-radius: 9px;
+  min-width: 0;
+}
+.wa-panes > div:focus-within {
+  border-color: #279979;
+}
+.wa-panes > div + div {
+  background: #f5faf8;
+}
+.wa-label {
+  font-size: 13px;
+  margin-bottom: 11px;
+  min-height: 24px;
+}
+.wa-label span {
+  margin-left: auto;
+  color: #71827e;
+  font-size: 12px;
+}
+.wa-editor .wa-panes textarea {
+  display: block;
+  width: 100%;
+  background: none;
+  padding: 0;
+  border: none;
+  resize: vertical;
+  min-height: 105px;
+  height: clamp(125px, 22vh, 240px);
+  box-shadow: none !important;
+  line-height: 1.7;
+  font-size: 16px;
+}
+.wa-inline,
+.wa-inline:hover {
+  color: #067257;
+  font-weight: 550;
+  font-size: 13px;
+  gap: 5px;
+}
+.wa-status,
+.wa-examples {
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 13px;
+  font-size: 13px;
+  color: #526b65;
+  line-height: 1.6;
+}
+.wa-status > svg {
+  color: #087b60;
+  flex: none;
+}
+.wa-examples {
+  margin-top: 15px;
+}
+.wa-examples button:hover,
+.wa-swap:hover {
+  background: #e5f6ef;
+  color: #055846;
+}
+.wa-compact .wa-panes {
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.wa-compact .wa-panes textarea {
+  height: 78px;
+  min-height: 65px;
+  font-size: 14px;
+}
+.wa-compact .wa-panes > div {
+  padding: 10px;
+}
+.wa-compact .wa-label {
+  margin-bottom: 4px;
+}
+.wa-compact .primary {
+  margin-top: 14px;
+}
+.wa-compact .wa-flow {
+  font-size: 14px;
+}
+.wa-read {
+  color: #067257;
+  font-size: 12px;
+  margin-top: 5px;
+}

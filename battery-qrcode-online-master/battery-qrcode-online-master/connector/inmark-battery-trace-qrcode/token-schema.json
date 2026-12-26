@@ -1,0 +1,33 @@
+{
+  "title": "电池追溯查询服务连接配置",
+  "title_en": "Battery Trace Service Connection",
+  "description": "连接你的电池追溯账号，让 AI 帮你查询和管理产品与二维码。访问令牌和服务地址仅保存在本机 ~/.workbuddy 目录下，不会上传云端。",
+  "description_en": "Connect your battery trace account so AI can query and manage products and QR codes. The token and service URL are stored locally under ~/.workbuddy only and are never uploaded.",
+  "docUrl": "https://battery.inmark-tech.com/guide?section=api-tokens",
+  "docLabel": "如何获取 AI 访问令牌（公开教程）？",
+  "docLabel_en": "How to get the AI access token (public guide)?",
+  "fields": [
+    {
+      "key": "BATTERY_MCP_TOKEN",
+      "label": "AI 访问令牌",
+      "label_en": "AI Access Token",
+      "type": "password",
+      "required": true,
+      "placeholder": "bpat_ 开头，在后台「AI 访问令牌」页创建",
+      "placeholder_en": "Starts with bpat_, created on the AI Access Tokens page",
+      "description": "以 bpat_ 开头的访问令牌，仅在创建时显示一次。企业需先开通「高级功能包」才能创建并使用。",
+      "description_en": "An access token starting with bpat_, shown only once at creation. The company must activate the premium add-on first."
+    },
+    {
+      "key": "BATTERY_MCP_HOST",
+      "label": "服务地址",
+      "label_en": "Service Host",
+      "type": "text",
+      "required": true,
+      "defaultValue": "battery.inmark-tech.com",
+      "placeholder": "battery.inmark-tech.com",
+      "description": "电池追溯服务的主机名，不带 https://、路径或结尾斜杠，也不要在主机名里写账号（如 user@host）。私有部署可改为自建服务域名或 IP:端口。",
+      "description_en": "Host name of the battery trace service, without https://, any path, or a trailing slash; do not put account info in the host (e.g. user@host). Change it to your self-hosted domain or IP:port for private deployments."
+    }
+  ]
+}

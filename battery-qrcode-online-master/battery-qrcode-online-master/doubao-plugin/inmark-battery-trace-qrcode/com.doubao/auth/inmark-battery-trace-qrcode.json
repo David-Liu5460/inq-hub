@@ -1,0 +1,18 @@
+{
+  "credentials": [
+    {
+      "id": "apiKey",
+      "label": "AI 访问令牌",
+      "description": "以 bpat_ 开头的访问令牌，在电池追溯服务后台「AI 访问令牌」页创建，仅创建时显示一次。公开教程：https://battery.inmark-tech.com/guide?section=api-tokens 。企业需先开通「高级功能包」才能创建并使用。令牌仅发送到 battery.inmark-tech.com。",
+      "required": true,
+      "secret": true
+    }
+  ],
+  "injections": [
+    {
+      "target": "header",
+      "name": "Authorization",
+      "value": "Bearer ${apiKey}"
+    }
+  ]
+}

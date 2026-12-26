@@ -1,0 +1,21 @@
+#!/bin/bash
+# Run on the WhatsApp edge server with the CRM source IPv4 and a public key file.
+set -euo pipefail
+umask 077
+cd "$(dirname "$0")"
+src=$1
+key=$2
+home=/opt/order-wa
+test "$(id -u)" = 0
+test ! -e "$home"
+if id orderwa >/dev/null 2>&1; then exit 1; fi
+python3 -I -c 'import ipaddress,sys; ipaddress.IPv4Address(sys.argv[1])' "$src"
+ssh-keygen -lf "$key" | grep -q ED25519
+read -r kind pub _ < "$key"
+[[ $kind == ssh-ed25519 && $pub =~ ^[A-Za-z0-9+/=]+$ ]]
+useradd --system --no-create-home --home-dir "$home" --shell /bin/sh --user-group orderwa
+install -d -o root -g orderwa -m 0750 "$home" "$home/.ssh"
+install -o root -g orderwa -m 0640 whatsapp.py "$home/"
+printf 'from="%s",restrict,command="/usr/bin/python3 -IB /opt/order-wa/whatsapp.py" ssh-ed25519 %s order-chat-wa\n' "$src" "$pub" >"$home/.ssh/authorized_keys"
+chown root:orderwa "$home/.ssh/authorized_keys"
+chmod 0640 "$home/.ssh/authorized_keys"

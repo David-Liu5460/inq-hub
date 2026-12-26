@@ -1,0 +1,46 @@
+/* 成员与企业 · 套餐与服务协议 */
+.ag-panel{display:flex;flex-direction:column;gap:18px}
+.ag-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.ag-fact{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:#f8faf8}
+.ag-fact>span{font-size:12px;color:var(--muted)}
+.ag-fact>b{font-weight:600}
+.ag-fact .ant-tag{align-self:flex-start;margin:4px 0 0;margin-inline-end:0}
+.ag-alert{margin-bottom:14px}
+.ag-table{width:100%;border-collapse:collapse;font-size:13px}
+.ag-table th,.ag-table td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.ag-table th{color:var(--muted);font-weight:500;white-space:nowrap}
+.ag-table .ant-space{flex-wrap:wrap}
+/* 协议正文放在内嵌框架里：样式与页面隔离，电子章与打印效果一致 */
+.ag-frame{display:block;width:100%;border:1px solid var(--line);border-radius:8px;background:#f2f4f3}
+/* 签署弹窗底部：左侧线下签署打印，右侧取消 / 签署 */
+.ag-modal-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+/* 自定义套餐：价格与服务期限跟随在套餐选项下方，与其它表单项左对齐 */
+.ag-custom-fields{margin-top:4px}
+.ag-custom-fields .ant-space{flex-wrap:wrap;row-gap:8px}
+/* 付费凭证：截图缩略图（列表）与上传编辑区 */
+.proof-shots{display:flex;gap:6px;flex-wrap:wrap}
+.proof-shots-edit{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.proof-shot{display:flex;flex-direction:column;align-items:center;gap:2px}
+.proof-shot-pending{width:72px;height:100px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#929c96;background:#f4f7f4;border:1px dashed #cfd9d2;border-radius:6px}
+/* 对公收款账户 */
+.proof-bank{margin:0 0 16px;padding:14px 18px;background:#f4f7f4;border:1px solid #e2e9e4;border-radius:10px}
+.proof-bank>dt{font-size:13px;font-weight:600;color:#435349;margin-bottom:6px}
+.proof-bank>div{display:flex;gap:12px;line-height:1.9}
+.proof-bank>div dt{flex:none;width:64px;font-size:13px;color:#526159}
+.proof-bank dd{margin:0;font-size:14px;color:#25342c}
+/* 付款方式：切换付款方式后显示对应的收款码 / 对公转账信息（与官网首页一致） */
+/* 标题下面紧跟切换项，标题分隔线显得多余，这个区块去掉 */
+.pay-panel .panel-heading{border-bottom:0;padding-bottom:4px}
+.pay-switch{margin-bottom:14px}
+/* 已公开的对公账户没有配图，文字占满整行 */
+.pay-detail-single{grid-template-columns:1fr}
+.pay-detail{display:grid;grid-template-columns:minmax(0,1fr) 200px;align-items:center;gap:20px;padding:16px 18px;border:1px solid #dce5dd;border-radius:12px;background:#fff}
+.pay-detail>div>strong{display:block;font-size:14px;color:#25342c}
+.pay-detail p{margin:8px 0 0;font-size:13px;line-height:1.75;color:#526159}
+.pay-detail p b{color:#25342c;font-weight:600}
+.pay-detail figure{margin:0}
+/* 收款码统一成 2:3 的展示框：微信、支付宝图片比例不同，用固定比例框保证切换时高度一致 */
+.pay-detail img{display:block;width:200px;max-width:100%;height:auto;aspect-ratio:2/3;object-fit:contain;margin:0 auto;border-radius:8px;background:#fff}
+.pay-detail figcaption{margin-top:8px;font-size:12px;color:#526159;text-align:center}
+.pay-detail .proof-bank{margin:12px 0 0;padding:12px 14px}
+@media(max-width:768px){.pay-detail{grid-template-columns:1fr}}

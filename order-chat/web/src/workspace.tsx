@@ -44,6 +44,7 @@ import {
 import { List, Editor, Detail, FollowLog } from "./records";
 import { Dashboard, Analysis } from "./dashboard";
 import { Tools } from "./tools";
+import { readRoute } from "./routes";
 const modules: [string, typeof Mail, string?][] = [
   ["工作台", LayoutDashboard],
   ["邮件", Mail],
@@ -133,6 +134,7 @@ function Global({ close }: { close: () => void }) {
 }
 type Props = {
   active: string;
+  hash: string;
   params: Values;
   jump: Jump;
   unread: number;
@@ -142,6 +144,7 @@ type Props = {
 };
 export function Workspace({
   active,
+  hash,
   params,
   jump: select,
   unread,
@@ -158,6 +161,7 @@ export function Workspace({
     [view, detail] = useState(""),
     [version, inc] = useState(0),
     [states, schema] = useState<Record<string, string[]>>({});
+  const tabRoutes = useRef(new Map<string, string>());
   const locked = useRef(false),
     root = useRef<HTMLDivElement>(null);
   const refresh = () => {
@@ -170,10 +174,22 @@ export function Workspace({
     edit(undefined);
     select(name, args);
   };
+  function openTab(name: string) {
+    const last = tabRoutes.current.get(name);
+    jump(name, last ? readRoute(last).params : {});
+  }
   useEffect(() => {
+    tabRoutes.current.set(active, hash);
+    show("");
+    detail("");
+    edit(undefined);
+    const parent = modules.find(([, , group]) =>
+      group?.split(" ").includes(active),
+    )?.[0];
+    if (parent) toggle((v) => (v.includes(parent) ? v : [...v, parent]));
     setTabs((v) => (v.includes(active) ? v : [...v, active]));
     root.current?.scrollTo(0, 0);
-  }, [active]);
+  }, [active, hash]);
   useEffect(() => {
     request("sales/records?limit=1")
       .then((v) => schema(v.States))
@@ -337,7 +353,7 @@ export function Workspace({
                       selected && (!kids.length || !on || slim) ? "chosen" : ""
                     }
                     onClick={() => {
-                      if (!kids.length) jump(name);
+                      if (!kids.length) openTab(name);
                       else {
                         fold(false);
                         toggle(
@@ -369,7 +385,7 @@ export function Workspace({
                       <button
                         key={n}
                         className={"kid " + (active === n ? "chosen" : "")}
-                        onClick={() => jump(n)}
+                        onClick={() => openTab(n)}
                       >
                         {label(n)}
                       </button>
@@ -464,7 +480,7 @@ export function Workspace({
           <div className="strip">
             {tabs.map((n) => (
               <div key={n} className={n === active ? "current" : ""}>
-                <button onClick={() => jump(n)}>
+                <button onClick={() => openTab(n)}>
                   {n === "工作台" ? "首页" : label(n)}
                 </button>
                 {n !== "工作台" && (
@@ -473,7 +489,8 @@ export function Workspace({
                     onClick={() => {
                       const t = tabs.filter((x) => x !== n);
                       setTabs(t);
-                      if (active === n) jump(t.at(-1)!);
+                      tabRoutes.current.delete(n);
+                      if (active === n) openTab(t.at(-1)!);
                     }}
                   >
                     <X size={13} />

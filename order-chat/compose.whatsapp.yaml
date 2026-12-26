@@ -1,0 +1,13 @@
+# Optional overlay. Pre-create WA_HOST_DIR on an encrypted local disk for UID 65532.
+services:
+  app:
+    environment:
+      WA_DATA_DIR: /var/lib/order-wa
+      WA_MEMBER_IDS: ${WA_MEMBER_IDS:?set individual CRM member IDs}
+      WA_IPV4_ONLY: ${WA_IPV4_ONLY:-0}
+    volumes:
+      - type: bind
+        source: ${WA_HOST_DIR:?set an absolute private directory}
+        target: /var/lib/order-wa
+        bind:
+          create_host_path: false

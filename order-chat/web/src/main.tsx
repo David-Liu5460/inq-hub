@@ -6,55 +6,14 @@ import { ArrowRight, Cloud } from "lucide-react";
 import { Workspace } from "./workspace";
 import { Ctx, Modal, get, Empty, type Values, type Dialog } from "./ui";
 import type { Snapshot } from "./types";
-import { InboxPage } from "./inbox";
+import { Communication } from "./communication";
 import { Customers } from "./customers";
 import { Catalog } from "./catalog";
 import { Marketing, Workflows } from "./automation";
 import { Team, Connections, Preferences, Reports } from "./admin";
 import "./style.css";
 import "./sales.css";
-const menus: Record<string, string[]> = {
-  聊天: ["全部", "我的", "AI 成员", "待分配", "团队", "我协作的", "已结束"],
-  客户: [
-    "客户列表",
-    "会话列表",
-    "搜索聊天内容",
-    "群组管理",
-
-    "邀评列表",
-
-    "访客标签",
-    "会话标签",
-    "话术库",
-    "素材库",
-  ],
-  营销: ["群发计划", "循环计划", "消息模板", "回收站", "分流链接"],
-  工作流: ["工作流列表", "执行记录"],
-  报告: [
-    "客户分析",
-    "服务概览",
-    "在线时长",
-    "大报表",
-    "Facebook 广告",
-    "消息广告",
-  ],
-  连接: ["社媒", "已添加渠道", "WhatsApp 管理", "应用"],
-  团队: ["全部成员", "AI 成员", "成员", "分组管理", "角色配置"],
-  设置: [
-    "会话设置",
-    "消息通知",
-    "聊天工具",
-    "敏感词",
-    "客户自定义字段",
-    "社媒标签",
-    "OpenAPI",
-    "Webhook",
-    "项目信息",
-    "登录日志",
-    "在线日志",
-    "操作日志",
-  ],
-};
+import { menus, readRoute, routeFor } from "./routes";
 const titles: Record<string, string> = {
   会话列表: "会话管理",
   订单列表: "表单管理",
@@ -171,11 +130,34 @@ function App() {
   const [data, update] = useState<Snapshot | null>(),
     [message, notify] = useState(""),
     [d, modal] = useState<Dialog | null>(null),
-    [page, setPage] = useState("聊天"),
-    [sub, setSub] = useState("全部"),
-    [focus, setFocus] = useState(""),
-    [active, pick] = useState("工作台"),
-    [params, filters] = useState<Values>({});
+    [route, setRoute] = useState(() =>
+      readRoute(location.hash, location.search),
+    );
+  const { active, page, params, hash } = route;
+  const focus = params.focus || "";
+
+  useEffect(() => {
+    function restore() {
+      const next = readRoute(location.hash, location.search);
+      const url = new URL(location.href);
+      if (url.searchParams.get("whatsapp") === "1")
+        url.searchParams.delete("whatsapp");
+      url.hash = next.hash;
+      if (url.href !== location.href) history.replaceState(null, "", url);
+      setRoute((current) => (current.hash === next.hash ? current : next));
+      modal(null);
+    }
+    restore();
+    window.addEventListener("popstate", restore);
+    window.addEventListener("hashchange", restore);
+    return () => {
+      window.removeEventListener("popstate", restore);
+      window.removeEventListener("hashchange", restore);
+    };
+  }, []);
+  useEffect(() => {
+    document.title = data ? route.title + " · 询单云" : "询单云 · 客户工作台";
+  }, [route.title, !!data]);
   const ref = useRef(data),
     timer = useRef(0),
     locked = useRef(false);
@@ -195,16 +177,13 @@ function App() {
         (before.State.Settings.DisabledOps !== after.Settings.DisabledOps &&
           get(after.Members, v.Me)?.Role === "运营")
       ) {
-        jump("工作台");
-        modal(null);
+        jump("工作台", {}, true);
       }
     }
+    if (!v && ref.current) jump("工作台", {}, true);
     ref.current = v;
     update(v);
-    if (!v) {
-      modal(null);
-      jump("工作台");
-    }
+    if (!v) modal(null);
   }
   async function sync() {
     const prev = ref.current;
@@ -246,34 +225,18 @@ function App() {
   }, [data?.Me]);
 
   function go(p: string, x?: string, id = "") {
-    setPage(p);
-    setSub(x || menus[p][0]);
-    setFocus(id);
-    pick(p === "聊天" ? "沟通" : p === "客户" ? "触点联系人管理" : p);
-    filters({});
+    jump(p === "聊天" ? "沟通" : p === "客户" ? "触点联系人管理" : p, {
+      sub: x,
+      focus: id,
+    });
   }
-  function jump(name: string, args: Values = {}) {
-    const legacy: Record<string, string[]> = {
-      沟通: ["聊天"],
-      触点联系人管理: ["客户"],
-      话术: ["客户", "话术库"],
-      触达: ["营销"],
-      业务规则配置: ["工作流"],
-      WhatsApp管理: ["连接", "WhatsApp 管理"],
-      渠道连接: ["连接"],
-      团队管理: ["团队"],
-      系统设置: ["设置"],
-      网站分析: ["报告"],
-      数字成员: ["团队", "AI 成员"],
-      使用记录: ["工作流", "执行记录"],
-      AI建档日志: ["设置", "操作日志"],
-    };
-    if (legacy[name]) {
-      const [p, x] = legacy[name];
-      go(p, args.sub || x, args.focus);
-    }
-    pick(name);
-    filters(args);
+  function jump(name: string, args: Values = {}, replace = false) {
+    const next = routeFor(name, args);
+    if (replace) history.replaceState(null, "", next.hash);
+    else if (location.hash !== next.hash)
+      history.pushState(null, "", next.hash);
+    modal(null);
+    setRoute(next);
   }
   async function cmd(
     op: string,
@@ -322,10 +285,11 @@ function App() {
           x,
         ),
     );
+  const sub = subs.includes(route.sub) ? route.sub : subs[0];
   function content() {
     switch (page) {
       case "聊天":
-        return <InboxPage />;
+        return <Communication key={JSON.stringify(params)} />;
       case "客户":
         return ["客户列表", "会话列表", "搜索聊天内容"].includes(sub) ? (
           <Customers />
@@ -355,6 +319,7 @@ function App() {
       <Workspace
         key={Me}
         active={active}
+        hash={hash}
         jump={jump}
         params={params}
         unread={un}
@@ -374,8 +339,7 @@ function App() {
                     <button
                       className={sub === n ? "selected" : ""}
                       onClick={() => {
-                        setSub(n);
-                        setFocus("");
+                        jump(active, { sub: n });
                       }}
                     >
                       {n}

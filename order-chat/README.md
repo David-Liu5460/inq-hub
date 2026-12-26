@@ -2,6 +2,16 @@
 
 这是可独立部署的桌面 Web CRM，面向一支销售和客服团队。React + TypeScript 前端由 Go 同源提供，MySQL 8.4 保存业务数据，Redis 7.4 管理登录、限流和更新通知。每套部署隔离一个组织。默认空库，创建一个管理员和一个网站咨询渠道。
 
+## 单页导航与公网入口
+
+工作台使用 Hash 路由。直接打开 `/#/dashBoard`、`/#/mail_home`、`/#/communication/whatsapp_chat` 可定位到工作台、邮件、WhatsApp 对话。刷新会恢复当前模块和渠道。联系人、号码、临时筛选和未提交内容不会写入地址。业务权限仍由登录身份决定。
+
+在 web 目录执行 `node --test tests/routes.test.mjs` 检查菜单、子页和渠道链接。新增导航项时同步更新 `web/src/routes.ts`。
+
+当前 IP 站点的首页由 `/` 提供，旧的 `/order-chat/` 自动跳转并保留参数。静态文件、API、WebSocket 和登录 Cookie 继续使用 `/order-chat/` 前缀。为该站点更新前端时在 web 目录执行 `npm run build -- --base=/order-chat/`，先发布 assets 再原子替换 index.html。下方独立部署方式使用默认构建路径。
+
+`deploy/promote-root` 仅用于从原双站点配置切换一次。原应用已停止，IP 证书续签仍依赖 `/opt/luma-beta/public-ops`、`config` 和 `private`，请保留原目录及续签定时器。切换前的站点配置和询单云首页保存在服务器 `/opt/order-chat/private/before-spa/`。如需撤回本次切换，先核对当前 Nginx 配置与备份中的 root.conf 一致，确认后执行 `bash /opt/order-chat/private/before-spa/promote-root rollback`。这会恢复原网站、自启动和旧版询单云首页，不覆盖业务数据库。
+
 ## 从仓库运行
 
 需要 Docker Compose v2 或更新版本、OpenSSL、Go 1.27.5 和 Node 24。先进入 order-chat 目录。
@@ -44,6 +54,10 @@ location / {
     proxy_read_timeout 90s;
 }
 ```
+
+## 沟通与 WhatsApp 扫码
+
+「沟通」支持切换渠道和添加账号。关联设备模式默认关闭，使用非官方客户端，仅向单独授权的工作账号开放。详见[扫码与翻译使用说明](docs/05-WhatsApp网页与翻译.md)和[方案、配置与验收](docs/06-沟通渠道与WhatsApp扫码接入方案.md)。
 
 ## 可选渠道与邮件
 

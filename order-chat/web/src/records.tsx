@@ -1058,7 +1058,7 @@ export function Editor({
 }
 export function Detail({ id, close }: { id: string; close: () => void }) {
   const { me, toast, modal } = useDesk(),
-    { member, detail, write, edit } = crm();
+    { member, detail, write, edit, jump } = crm();
   const { data, error } = useQuery(records, { id }),
     [note, set] = useState("");
   if (!data?.Row)
@@ -1193,6 +1193,19 @@ export function Detail({ id, close }: { id: string; close: () => void }) {
                 ["草稿箱", "发送失败"].includes(r.Status) &&
                 data.SMTP &&
                 action("sendMail", "发送邮件", true)}
+              {["lead", "customer", "person", "prospect"].includes(k) && (
+                <button
+                  className="btn"
+                  onClick={() =>
+                    jump("WhatsApp", {
+                      contact: r.Name,
+                      phone: r.Fields?.WhatsApp || r.Phone || "",
+                    })
+                  }
+                >
+                  WhatsApp 对话
+                </button>
+              )}
               {r.Email && (
                 <button
                   className="btn"

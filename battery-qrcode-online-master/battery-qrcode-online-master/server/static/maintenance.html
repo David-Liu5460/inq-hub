@@ -1,0 +1,45 @@
+<!--
+  静态的「系统升级中」页面：后端进程重启或启动失败期间，nginx 连不上后端，直接返回这一页
+  （站点 nginx 配置见仓库根目录 nginx-backend-down.conf）。
+  内容与 Node 返回的维护页一致，由 server/src/services/statusPage.js 的 MAINTENANCE_PAGE 生成。
+  改了维护页模板后，在项目根目录重新生成本文件（不含这段注释）：
+  node --input-type=module -e "import fs from 'node:fs'; import { MAINTENANCE_PAGE } from './server/src/services/statusPage.js'; fs.writeFileSync('server/static/maintenance.html', MAINTENANCE_PAGE())"
+-->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>系统升级中</title>
+<meta http-equiv="refresh" content="15">
+<style>
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Arial,sans-serif;background:#f5f4f0;color:#1c2821;display:flex;align-items:center;justify-content:center;padding:24px}
+  .card{max-width:520px;width:100%;background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(18,60,46,.10);padding:40px 36px;text-align:center}
+  .badge{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:#eef7f0;margin-bottom:18px}
+  .badge svg{width:28px;height:28px;display:block}
+  h1{font-size:22px;font-weight:600;margin:0 0 10px;letter-spacing:.2px}
+  p{font-size:14px;line-height:1.8;color:#5d6b64;margin:0}
+  .en{margin-top:6px;font-size:12.5px;color:#8a968f}
+  .actions{margin-top:26px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-block;padding:9px 22px;border-radius:8px;font-size:14px;text-decoration:none;border:1px solid #123c2e}
+  .btn.primary{background:#123c2e;color:#fff}
+  .btn.secondary{color:#123c2e;background:#fff}
+  .foot{margin-top:28px;font-size:12px;color:#a4ada8}
+</style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#2a6b3a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    </div>
+    <h1>系统升级中</h1>
+    <p>平台正在进行版本升级，暂停访问，通常几分钟内完成。页面会自动刷新，升级完成后立即恢复。</p>
+    <p class="en">The platform is being upgraded and will be back shortly. This page refreshes automatically.</p>
+    <div class="actions"></div>
+    <div class="foot">硬蚂电池追溯查询服务平台 · battery.inmark-tech.com</div>
+  </main>
+</body>
+</html>

@@ -1,3 +1,4 @@
+import { TranslateEditor } from "./whatsapp";
 import { crm, useQuery } from "./crm";
 import { live, usePage, merge, request } from "./live";
 import type { Message } from "./types";
@@ -21,6 +22,7 @@ import {
   Plus,
   PencilLine,
   Sparkles,
+  Languages,
   ArrowLeft,
   ChevronRight,
   ListFilter,
@@ -60,7 +62,7 @@ const scopes = [
   "已结束",
 ];
 const icons = [Inbox, UserRound, Bot, Clock3, Users, Handshake, Archive];
-export function InboxPage() {
+export function InboxPage({ platform = "" }: { platform?: string }) {
   const { params: initial } = crm();
   const { s: base, me, modal, cmd, go, sub, focus, toast } = useDesk();
   const [q, Q] = useState(""),
@@ -81,7 +83,14 @@ export function InboxPage() {
   const inbox = usePage(
     base,
     "inbox",
-    { scope, filter, channel: ch, q, focus, owner: initial.owner || "" },
+    {
+      scope,
+      filter,
+      channel: platform || ch,
+      q,
+      focus: platform ? "" : focus,
+      owner: initial.owner || "",
+    },
     true,
   );
   const target = (get(inbox.s.Chats, selected) || inbox.s.Chats[0])?.ID;
@@ -342,16 +351,18 @@ export function InboxPage() {
             <h2>{scope}会话</h2>
             <span className="muted">{inbox.data?.Total ?? list.length}</span>
             <span className="grow" />
-            <button
-              title="筛选渠道"
-              className={ch ? "link" : ""}
-              onClick={() => R(!more)}
-            >
-              <ListFilter size={17} />
-            </button>
+            {!platform && (
+              <button
+                title="筛选渠道"
+                className={ch ? "link" : ""}
+                onClick={() => R(!more)}
+              >
+                <ListFilter size={17} />
+              </button>
+            )}
           </div>
           <SearchBox value={q} set={Q} placeholder="搜索客户、备注、手机号" />
-          {(more || ch) && (
+          {!platform && (more || ch) && (
             <Select
               value={ch}
               onChange={C}
@@ -554,6 +565,25 @@ export function InboxPage() {
                             <time>{clock(m.At)}</time>
                           </small>
                           <div className="bubble">{m.Text}</div>
+                          {!mine && (
+                            <button
+                              className="wa-read"
+                              onClick={() =>
+                                modal({
+                                  title: "翻译客户消息",
+                                  body: (
+                                    <TranslateEditor
+                                      initial={m.Text}
+                                      incoming
+                                    />
+                                  ),
+                                })
+                              }
+                            >
+                              <Languages size={13} />
+                              翻译
+                            </button>
+                          )}
                           {mine &&
                             m.Source !== "备注" &&
                             (live ? (
@@ -629,6 +659,29 @@ export function InboxPage() {
                     },
                   )}
                   <span className="grow" />
+                  {!note && (
+                    <button
+                      title="翻译回复"
+                      aria-label="翻译回复"
+                      onClick={() =>
+                        modal({
+                          title: "翻译回复",
+                          body: (
+                            <TranslateEditor
+                              initial={draft}
+                              insert={(value) => {
+                                D(value);
+                                modal(null);
+                                input.current?.focus();
+                              }}
+                            />
+                          ),
+                        })
+                      }
+                    >
+                      <Languages size={17} />
+                    </button>
+                  )}
                   {c.Unread > 0 && (
                     <button
                       className="link"

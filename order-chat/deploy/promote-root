@@ -1,0 +1,93 @@
+#!/bin/bash
+# One-time migration of this IP from the two-app vhost to Order Chat.
+set -Eeuo pipefail
+umask 077
+cd /opt/order-chat
+[[ $EUID == 0 ]]
+exec 8>private/promote-root.lock
+flock -n 8
+nginx=/www/server/nginx/sbin/nginx
+conf=/www/server/panel/vhost/nginx/luma-ip.conf
+beta=/opt/luma-beta/beta
+backup=private/before-spa
+origin=https://106.227.69.106
+fetch() {
+  curl --noproxy '*' --resolve 106.227.69.106:443:127.0.0.1 --max-time 6 -sS "$@"
+}
+restore() {
+  trap - ERR
+  echo 'Restoring previous IP site'
+  if ! systemctl is-active --quiet luma-beta-web; then
+    "$beta" stop >"$backup/stop.log" 2>&1 || true
+    "$beta" start
+  fi
+  systemctl enable /opt/luma-beta/public-ops/luma-beta-boot.service >"$backup/enable.log" 2>&1
+  systemctl start luma-beta-boot.service
+  install -m644 "$backup/index.html" public/.rollback
+  mv -f public/.rollback public/index.html
+  cp -p "$backup/ip.conf" "$conf"
+  "$nginx" -t >"$backup/rollback.log" 2>&1
+  "$nginx" -s reload
+}
+if [[ $1 == rollback ]]; then
+  test -s "$backup/ip.conf" && test -s "$backup/index.html" || exit 1
+  restore
+  exit
+fi
+stage=$1
+[[ "$stage" =~ ^private/spa-[a-z0-9]+$ ]]
+test -s "$stage/public/index.html"
+test ! -e "$backup"
+[[ $(sha256sum "$conf" | cut -d' ' -f1) == 1aaaa5fda3802a861e280eee7c4652460ea41073c0b645875f3092b9b27e1021 ]]
+./host verify
+"$beta" verify
+for unit in luma-beta-boot order-chat-boot luma-ip-renew.timer; do
+  systemctl is-enabled --quiet "$unit"
+  systemctl is-active --quiet "$unit"
+done
+mkdir "$backup"
+cp -p "$conf" "$backup/ip.conf"
+cp -p public/index.html "$backup/"
+# Keep HTTP-01, TLS and the existing cookie/API scope. Never forward old SS APIs.
+sed -e '/^    location = \/order-chat {/c\
+    location = /order-chat { return 302 /$is_args$args; }\
+    location = /order-chat/ { return 302 /$is_args$args; }' \
+    -e '/listen 443/,$ {
+      /^    location \/ {/c\
+    location / { return 404; }\
+    location = / {\
+        proxy_set_header Cookie "";\
+        add_header X-Robots-Tag "noindex, nofollow" always;
+      s|127.0.0.1:18182;|127.0.0.1:18290;|
+    }' "$backup/ip.conf" > "$backup/root.conf"
+grep -q 'location = / {' "$backup/root.conf"
+[[ $(grep -c '127.0.0.1:18290' "$backup/root.conf") == 2 ]]
+for file in "$stage"/public/assets/*; do
+  dest=public/assets/$(basename "$file")
+  if [[ -f $dest ]]; then cmp "$file" "$dest"; else install -m644 "$file" "$dest"; fi
+done
+install -m644 "$stage/public/index.html" public/.next-index
+trap 'echo "Failed at line $LINENO"; restore; exit 1' ERR
+mv -f public/.next-index public/index.html
+cat "$backup/root.conf" > "$conf"
+"$nginx" -t > "$backup/nginx.log" 2>&1
+"$nginx" -s reload
+sleep 2
+fetch -f "$origin/" | cmp - public/index.html
+for file in "$stage"/public/assets/*; do
+  fetch -f "$origin/order-chat/assets/$(basename "$file")" | cmp - "$file"
+done
+fetch -fL "$origin/order-chat/?whatsapp=1" | cmp - public/index.html
+test "$(fetch -o /dev/null -w '%{http_code}' "$origin/api/v1/bootstrap")" = 404
+test "$(fetch -o /dev/null -w '%{http_code}' "$origin/order-chat/api/v1/bootstrap")" = 401
+./host verify
+systemctl disable --now luma-beta-boot.service >"$backup/disable.log" 2>&1
+"$beta" stop
+for unit in luma-beta-boot luma-beta-web luma-beta-redis luma-beta-mysql; do
+  test "$(systemctl is-active "$unit" || true)" = inactive
+done
+systemctl is-active --quiet luma-ip-renew.timer
+fetch -f "$origin/" | cmp - public/index.html
+./host verify
+trap - ERR
+echo 'ROOT_SPA_OK'

@@ -1,0 +1,76 @@
+- main [ref=e3]:
+  - generic [ref=e4]:
+    - generic [ref=e5]:
+      - generic [ref=e6]: B
+      - generic [ref=e7]: Battery Passport
+    - generic [ref=e8]:
+      - generic [ref=e9]: EU BATTERY REGULATION · 2023/1542
+      - heading "让每一颗电池， 都有可信的数字档案。" [level=1] [ref=e10]:
+        - text: 让每一颗电池，
+        - text: 都有可信的数字档案。
+      - paragraph [ref=e11]: 从制造信息到检测报告，以企业协作和可追溯二维码连接产品、法规与客户。
+      - list [ref=e12]:
+        - listitem [ref=e13]:
+          - img "check-circle" [ref=e14]:
+            - img [ref=e15]
+          - text: 企业级权限与审核发布
+        - listitem [ref=e17]:
+          - img "check-circle" [ref=e18]:
+            - img [ref=e19]
+          - text: 批次、型号、订单多维度追溯
+        - listitem [ref=e21]:
+          - img "check-circle" [ref=e22]:
+            - img [ref=e23]
+          - text: 报告有效期自动提醒
+    - generic [ref=e25]:
+      - img "safety-certificate" [ref=e26]:
+        - img [ref=e27]
+      - text: 数据隔离 · 安全传输 · 独立访问统计
+    - text: Li
+  - generic [ref=e30]:
+    - generic [ref=e31]: WELCOME
+    - heading "创建个人账号" [level=2] [ref=e80]
+    - paragraph [ref=e33]: 使用个人邮箱登录，可加入并管理多家企业。
+    - radiogroup "segmented control" [ref=e34]:
+      - generic [ref=e35]:
+        - generic [ref=e36] [cursor=pointer]:
+          - radio "登录"
+          - generic "登录" [ref=e37]
+        - generic [ref=e38] [cursor=pointer]:
+          - radio "注册" [checked] [active]
+          - generic "注册" [ref=e39]
+        - generic [ref=e40] [cursor=pointer]:
+          - radio "忘记密码"
+          - generic "忘记密码" [ref=e41]
+    - generic [ref=e42]:
+      - generic [ref=e82]:
+        - generic "姓名" [ref=e84]
+        - textbox "姓名" [ref=e88]:
+          - /placeholder: 您的姓名
+      - generic [ref=e90]:
+        - generic "邮箱" [ref=e92]
+        - generic [ref=e96]:
+          - img "mail" [ref=e98]:
+            - img [ref=e99]
+          - textbox "邮箱" [ref=e101]:
+            - /placeholder: name@company.com
+      - generic [ref=e103]:
+        - generic "邮箱验证码" [ref=e105]
+        - generic [ref=e109]:
+          - textbox "6 位验证码" [ref=e110]
+          - button "发送验证码" [ref=e111] [cursor=pointer]:
+            - generic [ref=e112]: 发送验证码
+      - generic [ref=e114]:
+        - generic "密码" [ref=e116]
+        - generic [ref=e120]:
+          - img "lock" [ref=e122]:
+            - img [ref=e123]
+          - textbox "密码" [ref=e125]:
+            - /placeholder: 至少 8 位，包含字母和数字
+          - img "eye-invisible" [ref=e127] [cursor=pointer]:
+            - img [ref=e128]
+      - button "注册并继续 arrow-right" [ref=e131] [cursor=pointer]:
+        - generic [ref=e75]: 注册并继续
+        - img "arrow-right" [ref=e76]:
+          - img [ref=e77]
+    - paragraph [ref=e79]: 继续即表示您同意仅将本服务用于真实、合法的产品追溯信息管理。
