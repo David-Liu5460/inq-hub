@@ -1,3 +1,5 @@
+import { useAutoReply } from "./autoReply";
+import { useReading } from "./incoming";
 import { TranslateEditor } from "./whatsapp";
 import { crm, useQuery } from "./crm";
 import { live, usePage, merge, request } from "./live";
@@ -73,7 +75,8 @@ export function InboxPage({ platform = "" }: { platform?: string }) {
     [profile, P] = useState(window.innerWidth >= 1160),
     [mode, M] = useState("客户资料"),
     [note, N] = useState(false),
-    [draft, D] = useState(""),
+    [replyDraft, setReplyDraft] = useState(""),
+    [noteDraft, setNoteDraft] = useState(""),
     [picker, B] = useState(""),
     [mobile, L] = useState(!!focus),
     [menu, U] = useState(false),
@@ -148,12 +151,23 @@ export function InboxPage({ platform = "" }: { platform?: string }) {
   const msgs = live
     ? merge(earlier?.rows ?? [], thread.s.Messages)
     : s.Messages.filter((m) => m.Chat === c?.ID);
+  const whatsapp = channel?.Platform === "WhatsApp API";
+  const draft = note ? noteDraft : replyDraft;
+  const D = note ? setNoteDraft : setReplyDraft;
+  const reading = useReading(
+    c?.ID || "",
+    msgs,
+    !live || !!thread.data,
+    whatsapp,
+  );
+  const reply = useAutoReply(draft, whatsapp && !note && !c?.Closed);
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
   }, [msgs.at(-1)?.ID, c?.ID, mobile]);
   useEffect(() => {
     B("");
-    D("");
+    setReplyDraft("");
+    setNoteDraft("");
     N(false);
     M("客户资料");
     if (c && c.ID !== selected) pick(c.ID);
@@ -180,11 +194,11 @@ export function InboxPage({ platform = "" }: { platform?: string }) {
   });
   const person = p?.Name || "";
   async function send() {
-    if (!draft.trim()) return;
+    if (!reply.text) return;
     try {
       await cmd(
         note ? "note" : "send",
-        { ID: c.ID, Text: draft.trim() },
+        { ID: c.ID, Text: reply.text },
         note ? "已添加内部备注" : "",
       );
       D("");
@@ -443,6 +457,7 @@ export function InboxPage({ platform = "" }: { platform?: string }) {
                   {channel.Platform} · {channel.Name}
                 </small>
               </div>
+              {reading.toggle}
               {!c.Closed && (
                 <>
                   {!a ? (
@@ -565,25 +580,7 @@ export function InboxPage({ platform = "" }: { platform?: string }) {
                             <time>{clock(m.At)}</time>
                           </small>
                           <div className="bubble">{m.Text}</div>
-                          {!mine && (
-                            <button
-                              className="wa-read"
-                              onClick={() =>
-                                modal({
-                                  title: "翻译客户消息",
-                                  body: (
-                                    <TranslateEditor
-                                      initial={m.Text}
-                                      incoming
-                                    />
-                                  ),
-                                })
-                              }
-                            >
-                              <Languages size={13} />
-                              翻译
-                            </button>
-                          )}
+                          {!mine && reading.incoming(m, m.Text)}
                           {mine &&
                             m.Source !== "备注" &&
                             (live ? (
@@ -661,8 +658,8 @@ export function InboxPage({ platform = "" }: { platform?: string }) {
                   <span className="grow" />
                   {!note && (
                     <button
-                      title="翻译回复"
-                      aria-label="翻译回复"
+                      title="云端翻译回复 · 将当前草稿提交至阿里云"
+                      aria-label="云端翻译回复"
                       onClick={() =>
                         modal({
                           title: "翻译回复",
@@ -735,6 +732,7 @@ export function InboxPage({ platform = "" }: { platform?: string }) {
                 )}
                 <textarea
                   ref={input}
+                  {...reply.composing}
                   value={draft}
                   onChange={(e) => D(e.target.value)}
                   onKeyDown={(e) => {
@@ -749,15 +747,22 @@ export function InboxPage({ platform = "" }: { platform?: string }) {
                   }}
                   placeholder={note ? "仅团队成员可见" : "输入消息…"}
                 />
+                {reply.preview}
                 <div className="flex">
-                  <small>Enter 发送，Shift + Enter 换行</small>
+                  {reply.toggle || (
+                    <small>Enter 发送，Shift + Enter 换行</small>
+                  )}
                   <span className="grow" />
                   <button
                     className="primary"
-                    disabled={!draft.trim()}
+                    disabled={!reply.text}
                     onClick={send}
                   >
-                    {note ? "保存备注" : "发送"}
+                    {note
+                      ? "保存备注"
+                      : reply.translating
+                        ? "发送英文"
+                        : "发送"}
                     <SendHorizontal />
                   </button>
                 </div>

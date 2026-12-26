@@ -1,3 +1,4 @@
+import { request } from "./live";
 import { useEffect, useState } from "react";
 
 export const languages = {
@@ -41,8 +42,13 @@ const native = (
 ).Translator;
 
 // The language pack belongs to the browser. Keep one translator per open editor.
-function useModel(sourceLanguage: string, targetLanguage: string) {
-  const key = sourceLanguage + "-" + targetLanguage;
+function useModel(
+  sourceLanguage: string,
+  targetLanguage: string,
+  local: boolean,
+) {
+  const key =
+    (local ? "local" : "cloud") + sourceLanguage + "-" + targetLanguage;
   const [model, set] = useState<Model>({ key, stage: "checking" });
   const [lifetime, change] = useState<AbortController>();
   function create(ctrl: AbortController) {
@@ -82,6 +88,7 @@ function useModel(sourceLanguage: string, targetLanguage: string) {
       });
   }
   useEffect(() => {
+    if (!local) return;
     const ctrl = new AbortController();
     change(ctrl);
     set({ key, stage: "checking" });
@@ -112,43 +119,84 @@ function useModel(sourceLanguage: string, targetLanguage: string) {
   };
 }
 
+const engines: Record<string, string> = {
+  qwen: "通义千问",
+  TranslateGeneral: "阿里云通用翻译",
+  Translate: "阿里云专业翻译",
+};
 export function useTranslation(
   source: string,
   language: Language,
   read: boolean,
   composing: boolean,
+  cloud: boolean,
+  detect: boolean,
 ) {
-  const model = useModel(read ? language : "zh", read ? "zh" : language);
+  const from = read ? (cloud && detect ? "auto" : language) : "zh";
+  const to = read ? "zh" : language;
+  const model = useModel(from, to, !cloud);
   const text = source.trim();
   const revision = JSON.stringify([model.key, text]);
   const [retry, again] = useState(0);
-  const [answer, put] = useState({ revision: "", text: "", failed: false });
+  const [answer, put] = useState({
+    revision: "",
+    text: "",
+    problem: "",
+    label: "",
+  });
   const { engine } = model;
   useEffect(() => {
-    if (!text || composing || !engine) return;
+    if (!text || composing || (!cloud && !engine)) return;
     const ctrl = new AbortController();
-    const timer = setTimeout(async () => {
-      try {
-        const value = await engine.translate(text, { signal: ctrl.signal });
-        if (!value.trim()) throw Error();
-        if (!ctrl.signal.aborted)
-          put({ revision, text: value.trim(), failed: false });
-      } catch {
-        if (!ctrl.signal.aborted) put({ revision, text: "", failed: true });
-      }
-    }, 450);
+    const timer = setTimeout(
+      async () => {
+        try {
+          let value = "",
+            label = "";
+          if (cloud) {
+            const result = await request(
+              "translate",
+              { Text: text, Source: from, Target: to },
+              ctrl.signal,
+            );
+            value = result.Text;
+            label =
+              (engines[result.Provider] || "云端翻译") +
+              (result.Cached ? " · 缓存" : "");
+          } else if (engine) {
+            value = await engine.translate(text, { signal: ctrl.signal });
+          }
+          if (!value.trim()) throw Error();
+          if (!ctrl.signal.aborted)
+            put({ revision, text: value.trim(), problem: "", label });
+        } catch (e) {
+          if (!ctrl.signal.aborted)
+            put({
+              revision,
+              text: "",
+              problem:
+                e instanceof Error && "status" in e
+                  ? e.message
+                  : "翻译失败，请检查网络后重试",
+              label: "",
+            });
+        }
+      },
+      cloud ? 650 : 450,
+    );
     return () => {
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [revision, engine, composing, retry]);
+  }, [revision, engine, composing, retry, cloud, text, from, to]);
   const current = answer.revision === revision && !composing && !!text;
   return {
     model,
     translation: current ? answer.text : "",
-    failed: current && answer.failed,
+    problem: current ? answer.problem : "",
+    label: current ? answer.label : "",
     retry() {
-      put({ revision: "", text: "", failed: false });
+      put({ revision: "", text: "", problem: "", label: "" });
       again((x) => x + 1);
     },
   };

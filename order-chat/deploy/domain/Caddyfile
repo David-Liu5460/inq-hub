@@ -1,0 +1,85 @@
+{
+	admin off
+	persist_config off
+	servers {
+		protocols h1 h2
+		strict_sni_host on
+	}
+	log default {
+		# Never persist URLs, headers or chat content to a request log.
+		exclude http.log.access http.log.error
+	}
+}
+
+(certificate) {
+	tls {
+		issuer acme {
+			dir https://acme-v02.api.letsencrypt.org/directory
+		}
+	}
+}
+
+www.order-chat.com {
+	import certificate
+	redir https://order-chat.com{uri} 308
+}
+
+order-chat.com {
+	import certificate
+	header {
+		-Server
+		X-Frame-Options DENY
+		X-Robots-Tag "noindex, nofollow"
+	}
+	@wrongOrigin {
+		header Origin *
+		not header Origin https://order-chat.com
+	}
+	@write {
+		method POST
+		not header Origin https://order-chat.com
+	}
+	@upgrade {
+		header Upgrade *
+		not header Origin https://order-chat.com
+	}
+	@stream {
+		path /order-chat/api/v1/stream
+		not header Origin https://order-chat.com
+	}
+	@legacy path /order-chat /order-chat/
+	@api path /order-chat/api/v1/*
+	route {
+		respond @wrongOrigin 403
+		respond @write 403
+		respond @upgrade 403
+		respond @stream 403
+		redir @legacy /?{query} 302
+		handle / {
+			root * /opt/order-chat-domain/public
+			header {
+				Cache-Control "no-cache"
+				Referrer-Policy "no-referrer"
+				X-Content-Type-Options nosniff
+				Content-Security-Policy "default-src 'self'; script-src 'self' https://cdn.topfar-battery.com/order-chat/assets/; style-src 'self' 'unsafe-inline' https://cdn.topfar-battery.com/order-chat/assets/; img-src 'self' data:; connect-src 'self' wss://order-chat.com; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+			}
+			file_server
+		}
+		handle @api {
+			# Only relay same-origin browser requests. Preserve cookie Path and ws upgrades.
+			reverse_proxy https://106.227.69.106 {
+				header_up Host 106.227.69.106
+				header_up Origin https://106.227.69.106
+				header_up X-Real-IP {remote_host}
+				header_up -Forwarded
+				header_up -Referer
+				transport http {
+					versions 1.1
+					dial_timeout 5s
+					response_header_timeout 80s
+				}
+			}
+		}
+		respond 404
+	}
+}

@@ -1,3 +1,5 @@
+import { useAutoReply } from "./autoReply";
+import { useReading } from "./incoming";
 import { useEffect, useRef, useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import {
@@ -502,17 +504,25 @@ function Thread({
   useEffect(() => {
     end.current?.scrollIntoView({ block: "nearest" });
   }, [messages[0]?.ID]);
+  const reading = useReading(
+    chat.Chat,
+    messages,
+    !!messages.length,
+    true,
+    chat.Unread,
+  );
+  const reply = useAutoReply(draft, true, sending);
   const phone = chat.Chat.endsWith("@s.whatsapp.net")
     ? "+" + chat.Chat.split("@")[0]
     : "";
   async function send() {
-    if (!draft.trim() || sending) return;
+    if (!reply.text || sending || account.Phase !== "online") return;
     lock(true);
     try {
       await request("wa/send", {
         Account: account.ID,
         Chat: chat.Chat,
-        Text: draft,
+        Text: reply.text,
       });
       write("");
       refresh();
@@ -526,10 +536,13 @@ function Thread({
     <>
       <div className="wa-thread">
         <header>
-          <b>{nameOf(chat)}</b>
-          <small>
-            {phase[account.Phase]} · 由 +{account.Number} 回复
-          </small>
+          <div className="wa-peer">
+            <b>{nameOf(chat)}</b>
+            <small>
+              {phase[account.Phase]} · 由 +{account.Number} 回复
+            </small>
+          </div>
+          {reading.toggle}
         </header>
         <div className="wa-log">
           {older && (
@@ -546,19 +559,7 @@ function Thread({
                   {m.Mine ? "我" : m.Sender} · {date(m.At)}
                 </small>
                 <div dir="auto">{m.Body}</div>
-                {!m.Mine && (
-                  <button
-                    className="wa-read"
-                    onClick={() =>
-                      modal({
-                        title: "翻译客户消息",
-                        body: <TranslateEditor incoming initial={m.Body} />,
-                      })
-                    }
-                  >
-                    翻译
-                  </button>
-                )}
+                {!m.Mine && reading.incoming(m, m.Body)}
               </div>
             ))}
           <div ref={end} />
@@ -567,12 +568,15 @@ function Thread({
           <textarea
             aria-label="WhatsApp 回复"
             disabled={sending}
-            placeholder="输入回复，或用「翻译」将中文转为外语…"
+            {...reply.composing}
+            placeholder="输入回复，发送前请核对下方内容…"
             maxLength={4000}
             value={draft}
             onChange={(e) => write(e.target.value)}
           />
-          <div>
+          {reply.preview}
+          <div className="wa-send-actions">
+            {reply.toggle}
             <button
               className="btn"
               disabled={sending}
@@ -592,15 +596,15 @@ function Thread({
               }
             >
               <Languages size={16} />
-              翻译
+              云端翻译
             </button>
             <button
               className="primary"
-              disabled={sending || !draft.trim() || account.Phase !== "online"}
+              disabled={sending || !reply.text || account.Phase !== "online"}
               onClick={send}
             >
               <Send size={15} />
-              {sending ? "发送中…" : "发送"}
+              {sending ? "发送中…" : reply.translating ? "发送英文" : "发送"}
             </button>
           </div>
         </footer>

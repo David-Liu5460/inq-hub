@@ -85,7 +85,9 @@ start_web(){
    [[ -s $wa_edge/identity && -s $wa_edge/known_hosts ]] || fail "Incomplete WhatsApp edge configuration"
   fi
  fi
- unit web "$appuser" 400M "$wa_path" /usr/bin/env WA_EDGE_DIR="$wa_edge" WA_DATA_DIR="$wa_path" WA_MEMBER_IDS="$wa_ids" WA_IPV4_ONLY="$wa_ipv4" LIVE_ADDR="$LIVE_ADDR" PUBLIC_ORIGIN="$PUBLIC_ORIGIN" WEB_DIR="$WEB_DIR" \
+ local mt_config=""
+ if [[ -s config/translation.json ]];then mt_config="$root/config/translation.json";fi
+ unit web "$appuser" 400M "$wa_path" /usr/bin/env TRANSLATION_CONFIG_FILE="$mt_config" WA_EDGE_DIR="$wa_edge" WA_DATA_DIR="$wa_path" WA_MEMBER_IDS="$wa_ids" WA_IPV4_ONLY="$wa_ipv4" LIVE_ADDR="$LIVE_ADDR" PUBLIC_ORIGIN="$PUBLIC_ORIGIN" WEB_DIR="$WEB_DIR" \
    HTTPS_ORIGIN="$https_origin" TRUST_PROXY="$proxy" \
    MYSQL_ADDR="$MYSQL_ADDR" MYSQL_USER="$MYSQL_USER" MYSQL_DATABASE="$MYSQL_DATABASE" MYSQL_PASSWORD_FILE="$MYSQL_PASSWORD_FILE" \
    REDIS_ADDR="$REDIS_ADDR" REDIS_PASSWORD_FILE="$REDIS_PASSWORD_FILE" CHANNELS_FILE="$CHANNELS_FILE" GOMEMLIMIT=230MiB "$root/app"

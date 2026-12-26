@@ -126,3 +126,144 @@
   font-size: 12px;
   margin-top: 5px;
 }
+.wa-modes {
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid #e2e9e7;
+}
+.wa-modes > div {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 8px;
+  background: #eef4f2;
+}
+.wa-modes button {
+  font-size: 13px;
+  border-radius: 6px;
+  color: #50695f;
+  padding: 6px 10px;
+  gap: 5px;
+}
+.wa-modes button[aria-pressed="true"] {
+  background: white;
+  color: #087864;
+  font-weight: 600;
+  box-shadow: 0 1px 3px #0e39251c;
+}
+.wa-modes small {
+  font-size: 12px;
+  color: #64736f;
+}
+
+.wa-peer {
+  min-width: 0;
+}
+.wa-peer b,
+.wa-peer small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.read-switch {
+  flex: none;
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: #536579;
+  gap: 5px;
+}
+.read-switch i {
+  width: 24px;
+  height: 14px;
+  border-radius: 10px;
+  background: #9caabb;
+  padding: 2px;
+}
+.read-switch i::before {
+  content: "";
+  display: block;
+  width: 10px;
+  height: 10px;
+  background: white;
+  border-radius: 50%;
+}
+.read-switch[aria-checked="true"] {
+  color: #056555;
+  background: #ecfaf6;
+  border-color: #a7dfd0;
+}
+.read-switch[aria-checked="true"] i {
+  background: var(--accent);
+}
+.read-switch[aria-checked="true"] i::before {
+  transform: translateX(10px);
+}
+.read-result {
+  margin: 6px 0 0 3px;
+  padding: 2px 0 2px 10px;
+  border-left: 2px solid #86cbb9;
+  overflow-wrap: anywhere;
+}
+.read-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  color: #05715e;
+  font-size: 12px;
+}
+.read-tools button {
+  color: #536579;
+}
+.read-tools button:hover,
+.wa-read:hover {
+  text-decoration: underline;
+}
+.read-error {
+  color: #99451b;
+}
+.read-result p {
+  margin: 3px 0 0;
+  color: #193e38;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+@media (max-width: 1200px) {
+  .chatHead .read-switch span {
+    display: none;
+  }
+}
+.reply-preview {
+  background: #eff9f6;
+  color: #116655;
+  font-size: 13px;
+  padding: 9px 12px;
+  margin: 0 0 10px;
+  border-radius: 8px;
+  max-height: min(144px, 20vh);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.reply-preview b {
+  font-size: 12px;
+  font-weight: 500;
+}
+.reply-preview p {
+  color: #173c34;
+  font-size: 14px;
+  margin: 2px 0 0;
+  white-space: pre-wrap;
+}
+.wa-send-actions {
+  flex-wrap: wrap;
+}
+.reply-switch {
+  margin-right: auto;
+}

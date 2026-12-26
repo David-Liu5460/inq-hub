@@ -1,4 +1,5 @@
 .env
+.env-translate
 .env.*
 !.env.example
 .local/

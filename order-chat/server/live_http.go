@@ -35,6 +35,7 @@ type staffSession struct {
 	Expires int64
 }
 type live struct {
+	mt         *translator
 	wa         map[string]*waOwner
 	db         *sqlx.DB
 	cache      *redis.Client
@@ -351,6 +352,10 @@ func (h *live) serve(w http.ResponseWriter, r *http.Request) {
 		apiError(w, e)
 		return
 	}
+	if name == "translate" {
+		h.translate(w, r, ss)
+		return
+	}
 	if strings.HasPrefix(name, "wa/") {
 		h.whatsapp(w, r, ss, strings.TrimPrefix(name, "wa/"))
 		return
@@ -428,7 +433,7 @@ func (h *live) withTLSProxy(ctx context.Context, localHost, origin string) http.
 	if err != nil || u.User != nil || u.Hostname() == "" || origin != "https://"+u.Host || u.Host == localHost || h.secure {
 		panic("invalid HTTPS_ORIGIN")
 	}
-	public := &live{wa: h.wa, db: h.db, cache: h.cache, ns: h.ns, origin: origin, secure: true, routes: h.routes, http: h.http, listeners: map[chan struct{}]bool{}}
+	public := &live{mt: h.mt, wa: h.wa, db: h.db, cache: h.cache, ns: h.ns, origin: origin, secure: true, routes: h.routes, http: h.http, listeners: map[chan struct{}]bool{}}
 	go public.listen(ctx)
 	tls := public.handler(u.Host)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -504,6 +509,13 @@ func main() {
 	h := &live{db: db, cache: cache, origin: origin, secure: secure, listeners: map[chan struct{}]bool{}, http: &http.Client{Timeout: 10 * time.Second, CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}}
 	if db.Get(&h.ns, "SELECT site_key FROM site WHERE id=1") != nil || cache.Ping(context.Background()).Err() != nil {
 		panic("run init and verify Redis")
+	}
+	mtConfig, mtErr := translationSettings()
+	if mtErr == nil {
+		h.mt, mtErr = newTranslator(mtConfig)
+	}
+	if mtErr != nil {
+		slog.Error("translation configuration invalid, cloud translation disabled")
 	}
 	h.routes = loadProviders()
 	if e = h.configure(); e != nil {
